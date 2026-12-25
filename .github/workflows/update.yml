@@ -1,0 +1,33 @@
+name: Update app
+on:
+  push:
+    branches: [main]
+    paths: ['*.html']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Rename new file to index.html
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mapfile -d '' new < <(git diff -z --name-only --no-renames --diff-filter=AM HEAD~1 HEAD -- ':(glob)*.html' ':(exclude)index.html')
+          if [ ${#new[@]} -eq 0 ]; then echo "Nothing to rename"; exit 0; fi
+          if [ ${#new[@]} -gt 1 ]; then echo "Upload only one HTML file at a time"; exit 1; fi
+          f=${new[0]}
+          if ! grep -q 'ROYAL TRADING' "$f" || ! grep -q 'apiKey: "AIza' "$f"; then echo "Not the Royal Trading app: $f"; exit 1; fi
+          mv -f -- "$f" index.html
+          find . -maxdepth 1 -name '*.html' ! -name index.html -delete
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Update app"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
