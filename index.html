@@ -422,7 +422,7 @@ for(let n=1;n<=pdfDoc.numPages;n++){const page=await pdfDoc.getPage(n),vp=page.g
 }
 $('vclose').onclick=()=>goBack();
 
-// PDF zoom: pinch to enlarge, double tap to return to normal
+// PDF zoom: pinch, or double tap to switch between enlarged and normal
 let zoom=1,pinch=0,tapAt=0,down=null;
 function zoomTo(z,cx=0,cy=0){
 const v=$('view'),next=Math.min(4,Math.max(1,z)),k=next/zoom;
@@ -438,7 +438,7 @@ zoomTo(zoom*d/pinch,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)
 $('view').addEventListener('touchend',ev=>{if(ev.touches.length<2)pinch=0;
 const p=ev.changedTouches[0],tap=down&&!ev.touches.length&&Date.now()-down.at<250&&Math.hypot(p.clientX-down.x,p.clientY-down.y)<15;down=null;
 if(!tap)return;
-if(Date.now()-tapAt<350){zoomTo(1,0,p.clientY);tapAt=0}else tapAt=Date.now()});
+if(Date.now()-tapAt<350){zoomTo(zoom>1?1:2.5,p.clientX,p.clientY);tapAt=0}else tapAt=Date.now()});
 let view='home';
 function show(v){view=v;document.body.classList.toggle('ledger',v==='ledger');document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.dataset.p===v));document.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('sel',x.dataset.go===v));$('back').hidden=v==='home';scrollTo(0,0)}
 const layers=[];
