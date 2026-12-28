@@ -165,6 +165,73 @@ body.ledger main{padding-top:0}
 #bar button{min-height:50px;border-radius:14px;padding:6px;font-weight:700;color:#fff;border:2px solid transparent}
 #bar #barPdf{background:#fff;color:#1f4e96;border-color:#1f4e96}#bar #barWa{background:#0f7a45}#bar #newC{background:var(--cr)}#bar #newD{background:var(--dr)}
 #delE{margin:14px auto 0}
+/* slim main header */
+body:not(.ledger) header{padding:8px 12px}
+body:not(.ledger) header>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:14px}
+body:not(.ledger) header #logo{height:40px}
+body:not(.ledger) header h1{font-size:.95rem}
+body:not(.ledger) header .total{text-align:right;font-size:.7rem}
+body:not(.ledger) header strong{font-size:1.25rem;margin:0}
+body.locked header .total{display:none!important}
+/* traders list */
+#chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+#chips button{min-height:44px;border-radius:22px;border:1px solid #1f4e96;background:#fff;color:#1f4e96}
+#chips button.sel{background:#1f4e96;color:#fff}
+body button.card.tcard{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line)}
+.thead{display:flex;align-items:center;gap:10px}
+.ini{flex:0 0 40px;height:40px;border-radius:20px;background:#e8eefb;color:#1f4e96;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tname{flex:1;min-width:0;overflow-wrap:anywhere}.tname b{display:block}.tname small{display:block;font-weight:400;opacity:.7}
+.meter{display:block;height:7px;border-radius:4px;background:var(--due);overflow:hidden}.meter[data-empty]{background:var(--line)}
+.meter span{display:block;height:100%;background:var(--cr)}
+.tfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.75rem}
+#newT{margin-top:12px}
+/* smaller header on trader page */
+#hero{padding:2px 14px 8px}
+#hback{padding:6px 10px 6px 0;min-height:36px}
+.hrow{font-size:.85rem}
+.hrow.mid{margin:0 0 6px}
+#title{font-size:1.05rem}
+#tbal{font-size:1.35rem}
+#stats div{padding:4px 10px;font-size:.72rem}
+/* summary page */
+body:has(section[data-p=summary].on) header{padding:6px 12px}
+body:has(section[data-p=summary].on) header>div{padding:5px 12px}
+body:has(section[data-p=summary].on) header #logo{height:30px}
+body:has(section[data-p=summary].on) header .total{display:none}
+section[data-p=summary]>h2{margin:8px 0}
+#allstats.stats{display:flex;flex-direction:column;gap:10px;margin:0}
+#allstats.stats div{box-shadow:none}
+#allstats.stats .shero{background:#1f4e96;color:#fff;border:1px solid #e6c36a;border-radius:18px;padding:16px;text-align:left}
+.shero small{display:block;font-size:.8rem}.shero strong{display:block;font-size:2rem;color:#ffe39a}
+.smeter{display:block;height:8px;border-radius:4px;background:#ffffff40;margin:10px 0 6px;overflow:hidden}.smeter span{display:block;height:100%;background:#e6c36a}
+#allstats.stats .spair{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;border:0;padding:0}
+#allstats.stats .scount{display:flex;justify-content:space-around;flex-wrap:wrap;font-size:.85rem;padding:12px}
+.scount b{display:inline;font-size:1.05rem}
+#allstats h3{margin:6px 2px 0;font-size:.95rem;color:var(--head)}
+.srow{display:block;width:100%;text-align:left;color:var(--ink);font-weight:400;border:1px solid var(--line);border-radius:14px;padding:12px}
+.srow>span:first-child{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+.sbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.sbar span{display:block;height:100%;background:#1f4e96}
+section[data-p=summary]>h2{display:none}
+#allstats.stats .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;border:0;padding:0}
+#allstats.stats .sgrid.three{grid-template-columns:repeat(3,1fr)}
+#allstats.stats .sgrid>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;font-size:.8rem;min-width:0}
+#allstats.stats .sgrid b{display:block;font-size:1.25rem;overflow-wrap:anywhere}
+#allstats.stats .sgrid .edge{border-bottom-width:4px}
+#allstats.stats .sgrid .edge.eb{border-bottom-color:#1f4e96}#allstats.stats .sgrid .edge.er{border-bottom-color:var(--dr)}
+#allstats b.blue{color:var(--head)}
+#allstats .srow{display:flex;justify-content:space-between;gap:10px;background:var(--card);overflow-wrap:anywhere;font-weight:600}
+#allstats .srow>b:first-child{color:var(--ink)}
+section[data-p=summary]>#pdfAll,#waSum{display:block;width:100%;margin:14px 0 0;min-height:50px;border-radius:14px}
+section[data-p=summary]>#pdfAll{border:2px solid #1f4e96;color:var(--head);background:var(--card);text-decoration:none}
+#waSum{background:#0f7a45!important;border-color:#0f7a45!important}
+body:has(section[data-p=summary].on) #back{display:none}
+body:has(section[data-p=summary].on) header{margin:0;padding:6px 8px;border:0;border-bottom:3px solid #e6c36a;border-radius:0;box-shadow:none}
+body:has(section[data-p=summary].on) header>div>div{justify-content:flex-start}
+body:has(section[data-p=summary].on) header{background:#1f4e96}
+body:has(section[data-p=summary].on) header>div{background:none;border:0;border-radius:0;box-shadow:none;margin:0 auto}
+#allstats.stats .shero{padding:12px 16px}
+#allstats.stats .sgrid>div{padding:8px 12px}
+#allstats .srow{font-size:.95rem;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -174,14 +241,17 @@ body.ledger main{padding-top:0}
 <button id="back" hidden>‹ Back</button>
 
 <section data-p="home"><h2>My traders</h2>
-<button class="main big" id="newT">+ Add trader</button>
+
 <input id="q" type="search" placeholder="Search name or bill no." aria-label="Search traders">
+<div id="chips"><button type="button" data-chip="all" class="sel">All</button><button type="button" data-chip="due">Due</button><button type="button" data-chip="paid">Paid</button></div>
 <p id="none" hidden>No trader found</p>
 <div id="sum"></div>
+<button class="main big" id="newT">+ Add trader</button>
 
 </section>
 <section data-p="summary"><h2>Summary of all traders</h2><div id="allstats" class="stats"></div>
-<button class="link" id="pdfAll">View all ledgers as PDF</button></section>
+<button class="link" id="pdfAll">View all ledgers as PDF</button>
+<button type="button" class="main" id="waSum">Share summary on WhatsApp</button></section>
 <section data-p="ledger">
 <div id="hero"><div class="hrow"><button type="button" id="hback">‹ Back</button><b>ROYAL TRADING</b></div>
 <div class="hrow mid"><div><h2 id="title"></h2><span>Balance due</span></div><strong id="tbal"></strong></div>
@@ -312,6 +382,8 @@ else{let t=data.find(n=>n.id===r.tid);if(!t){t={id:r.tid,name:r.name,addr:r.addr
 const i=t.entries.findIndex(x=>x.id===r.entry.id);if(i<0)t.entries.push(copy(r.entry));else t.entries[i]=copy(r.entry)}
 edit=-1;$('f').reset();store();draw();$('msg').textContent='Restored.';
 }
+let chip='all';
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-chip]');if(!b)return;chip=b.dataset.chip;document.querySelectorAll('[data-chip]').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b)});filterTraders()});
 function filterTraders(){
 const q=$('q').value.trim().toUpperCase();let found=0;
 document.querySelectorAll('#sum [data-open]').forEach(el=>{const t=data[el.dataset.open];
@@ -319,7 +391,7 @@ const hit=!q||(t.name+' '+(t.addr||'')).toUpperCase().includes(q);
 const bills=q?[...new Set(t.entries.map(x=>String(x.bill||'').toUpperCase()).filter(b=>b.includes(q)))]:[];
 el.querySelector('.found')?.remove();
 if(bills.length){const line=document.createElement('span');line.className='found';line.textContent='Bill '+bills.join(', ');el.append(line)}
-const show=hit||bills.length>0;el.style.display=show?'':'none';if(show)found++});
+const show=(hit||bills.length>0)&&(chip==='all'||el.dataset.state===chip);el.style.display=show?'':'none';if(show)found++});
 $('none').hidden=found>0;
 }
 let tab='pend',folds={},months=null;
@@ -351,15 +423,40 @@ const cell=({x,i})=>`<button type="button" data-edit="${i}" class="${x.type==='c
 $('led').innerHTML=keys.map(k=>{const g=groups[k],on=months.has(k),c=g.filter(o=>o.x.type==='c'),d=g.filter(o=>o.x.type==='d');
 return `<div class="month ${on?'on':''}"><button type="button" data-month="${k}" aria-expanded="${on}"><span class="mt"><span>${k?day(k+'-01',{month:'long',year:'numeric'}):'No date'}</span><span>${on?'▴':'▾'}</span></span><span class="ms"><span class="cr">Credit ${money(sum(c,o=>o.x.amt))}</span><span class="dr">Debit ${money(sum(d,o=>o.x.amt))}</span></span></button>${on?`<div class="cols"><div><h3>Credit</h3>${c.map(cell).join('')}</div><div><h3>Debit</h3>${d.map(cell).join('')}</div></div>`:''}</div>`}).join('')||'<p class="empty">No entries yet</p>';
 }
+// unpaid bill amounts by age; payments not linked to a bill come off the oldest bills first
+function ageing(){
+let fresh=0,old=0,advance=0;
+data.forEach(t=>{const al=allocate(t);let spare=paise(al.unlinked);
+t.entries.filter(x=>x.type==='d').sort((a,b)=>stamp(a).localeCompare(stamp(b))).forEach(x=>{
+let due=paise(x.amt)-paise(al.of(x));const use=Math.min(spare,due);spare-=use;due-=use;
+if(x.date&&Math.round((Date.parse(today())-Date.parse(x.date))/864e5)<=30)fresh+=due;else old+=due});
+advance+=spare});
+return{fresh:fresh/100,old:old/100,advance:advance/100};
+}
+function summaryText(){
+const rows=data.map(t=>({name:up(t.name),due:(paise(total(t,'d'))-paise(total(t,'c')))/100})),age=ageing();
+const all=rows.reduce((n,o)=>n+paise(o.due),0)/100,top=rows.filter(o=>o.due>0).sort((a,b)=>b.due-a.due).slice(0,3);
+return ['*ROYAL TRADING*','Summary, '+fmt(today()),'','Total balance due: '+money(all),'Current (0 to 30 days): '+money(age.fresh),'More than 30 days old: '+money(age.old),
+...(top.length?['','Top '+top.length+' to collect:',...top.map((o,k)=>(k+1)+'. '+o.name+' - '+money(o.due))]:[])].join('\n');
+}
 function draw(){
 $('delT').textContent='Delete this trader';$('delT').dataset.sure='';
 data.forEach(t=>{t.name=up(t.name);t.addr=up(t.addr);t.entries.forEach(x=>{x.bill=up(x.bill);x.det=up(x.det)})});
 let D=0,C=0;
-$('sum').innerHTML=data.map((t,i)=>{const a=total(t,'d'),b=total(t,'c');D+=a;C+=b;
-return `<button class="card" data-open="${i}"><span class="top"><span>${esc(t.name)}</span><b>${money(a-b)}</b></span><span class="sub"><span class="cr">Credit ${money(b)}</span><span class="dr">Debit ${money(a)}</span></span></button>`}).join('');
+const list=data.map((t,i)=>{const d=total(t,'d'),c=total(t,'c');D+=d;C+=c;return{t,i,d,c,due:(paise(d)-paise(c))/100}}).sort((x,y)=>y.due-x.due||y.d-x.d);
+$('sum').innerHTML=list.map((o,k)=>{const paid=o.d>0&&o.due<=0,pct=o.d>0?Math.min(100,o.c/o.d*100):0;
+const ini=o.t.name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0]).join('');
+return `<button class="card tcard" data-open="${o.i}" data-state="${paid?'paid':o.due>0?'due':'new'}"><span class="thead"><span class="ini" aria-hidden="true">${esc(ini)}</span><span class="tname"><b>${k+1}. ${esc(o.t.name)}</b><small>Total bills ${money(o.d)}</small></span><b class="${paid?'cr':o.due>0?'dr':''}">${paid&&o.due===0?'PAID':money(o.due)}</b></span><span class="meter" aria-hidden="true" ${o.d>0?'':'data-empty'}><span style="width:${pct}%"></span></span><span class="tfoot"><span class="cr">Paid ${money(o.c)}</span><span class="dr">Due ${money(Math.max(0,o.due))}</span></span></button>`}).join('');
+for(const [k,n] of [['all','All'],['due','Due'],['paid','Paid']]){const el=document.querySelector(`[data-chip="${k}"]`);el.textContent=n+' '+(k==='all'?list.length:document.querySelectorAll(`#sum [data-state="${k}"]`).length)}
 $('grand').textContent=money(D-C);
 filterTraders();
-$('allstats').innerHTML=`<div>Debit<b class="dr">${money(D)}</b></div><div>Credit<b class="cr">${money(C)}</b></div><div>Balance due<b>${money(D-C)}</b></div><div>Traders<b>${data.length}</b></div>`;
+const got=D>0?Math.min(100,Math.round(C/D*100)):0,owing=list.filter(o=>o.due>0);
+const age=ageing(),card=(label,v,cls,extra='')=>`<div class="${extra}">${label}<b class="${cls}">${v}</b></div>`;
+$('allstats').innerHTML=`<div class="shero"><small>Total balance due</small><strong>${money((paise(D)-paise(C))/100)}</strong><span class="smeter" aria-hidden="true"><span style="width:${got}%"></span></span><small>${got}% collected</small></div>
+<div class="sgrid">${card('Current (0 to 30 days)',money(age.fresh),'blue','edge eb')}${card('More than 30 days old',money(age.old),'dr','edge er')}${card('Credit',money(C),'cr')}${card('Debit',money(D),'dr')}</div>
+<div class="sgrid three">${card('Traders',data.length,'blue')}${card('Due',owing.length,'dr')}${card('Paid',list.filter(o=>o.d>0&&o.due<=0).length,'cr')}</div>
+${age.advance>0?`<p class="note">${money(age.advance)} paid in advance is already taken off the total.</p>`:''}
+<h3>Top 3 to collect</h3>${owing.slice(0,3).map((o,k)=>`<button type="button" class="srow" data-open="${o.i}"><b>${k+1}. ${esc(o.t.name)}</b><b class="dr">${money(o.due)}</b></button>`).join('')||'<p class="empty">No balance due</p>'}`;
 const t=data[cur];$('title').innerHTML=esc(t.name)+(t.addr?'<small>'+esc(t.addr)+'</small>':'')
 
 drawLedger(t);
@@ -540,6 +637,9 @@ $('sheet').addEventListener('touchstart',ev=>{startY=$('sheet').scrollTop<=0&&!e
 $('sheet').addEventListener('touchmove',ev=>{if(startY===null)return;moved=Math.max(0,ev.touches[0].clientY-startY);if(moved){ev.preventDefault();$('sheet').style.transform='translateY('+moved+'px)'}},{passive:false});
 $('sheet').addEventListener('touchend',()=>{if(startY!==null&&moved>90)goBack();else $('sheet').style.transform='';startY=null});
 $('q').oninput=filterTraders;
+$('waSum').onclick=async()=>{const text=summaryText();
+if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+location.href='https://wa.me/?text='+encodeURIComponent(text)};
 $('waShare').onclick=async()=>{const f=makePdf(false);if(!f)return;
 const file=new File([f.blob],f.name,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){
