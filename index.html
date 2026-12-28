@@ -433,12 +433,6 @@ if(x.date&&Math.round((Date.parse(today())-Date.parse(x.date))/864e5)<=30)fresh+
 advance+=spare});
 return{fresh:fresh/100,old:old/100,advance:advance/100};
 }
-function summaryText(){
-const rows=data.map(t=>({name:up(t.name),due:(paise(total(t,'d'))-paise(total(t,'c')))/100})),age=ageing();
-const all=rows.reduce((n,o)=>n+paise(o.due),0)/100,top=rows.filter(o=>o.due>0).sort((a,b)=>b.due-a.due).slice(0,3);
-return ['*ROYAL TRADING*','Summary, '+fmt(today()),'','Total balance due: '+money(all),'Current (0 to 30 days): '+money(age.fresh),'More than 30 days old: '+money(age.old),
-...(top.length?['','Top '+top.length+' to collect:',...top.map((o,k)=>(k+1)+'. '+o.name+' - '+money(o.due))]:[])].join('\n');
-}
 function draw(){
 $('delT').textContent='Delete this trader';$('delT').dataset.sure='';
 data.forEach(t=>{t.name=up(t.name);t.addr=up(t.addr);t.entries.forEach(x=>{x.bill=up(x.bill);x.det=up(x.det)})});
@@ -518,48 +512,94 @@ const upto=opt.d?t.entries.filter(x=>(x.date||'')<=opt.d.to):t.entries;
 const al=allocate(t),W=doc.internal.pageSize.getWidth();
 const before={entries:range&&range.from?upto.filter(x=>(x.date||'')<range.from):[]};
 const opening=Math.round((total(before,'d')-total(before,'c'))*100)/100;
-banner(doc,(one==='c'?'Credit':one==='d'?'Debit':'Account')+' statement'+(range?': '+label(range):''));
-const c=side('c'),d=side('d'),when=x=>(fmt(x.date)+tm(x.time)).trim();
-const cells={c:(a,i)=>a?[i+1,rs(a.amt),[up(a.by),a.bill&&'BILL '+a.bill,a.det].filter(Boolean).join(', '),when(a)]:['','','',''],
-d:(b,i)=>b?[i+1,rs(b.amt),[b.bill&&'BILL '+b.bill,al.of(b)>=b.amt?'PAID':al.of(b)?'DUE '+rs(Math.round((b.amt-al.of(b))*100)/100):'DUE',b.det].filter(Boolean).join(', '),when(b)]:['','','','']};
-const used=one?[one]:['c','d'],list={c,d};
-const rows=Array.from({length:Math.max(c.length,d.length)},(_,i)=>used.flatMap(k=>cells[k](list[k][i],i)));
-const C=total({entries:c},'c'),D=total({entries:d},'d');
-doc.setFont('Poppins','bold');let size=20;doc.setFontSize(size);
-while(size>12&&doc.getTextWidth(t.name)>W-16)doc.setFontSize(--size);
-doc.text(t.name,W/2,37,{align:'center'});doc.setFont('Poppins','normal');
-if(t.addr){doc.setFontSize(11);doc.text(t.addr,W/2,43,{align:'center',maxWidth:W-16})}
-const green=[20,112,74],red=[176,42,48],blue=[23,74,124],net=Math.round((opening+D-C)*100)/100;
+const c=side('c'),d=side('d');
+const C=total({entries:c},'c'),D=total({entries:d},'d'),net=Math.round((opening+D-C)*100)/100;
 // how much of the listed debits has been paid
-const paid=Math.round(d.reduce((n,x)=>n+Math.min(x.amt,al.of(x)),0)*100)/100,due=Math.round((D-paid)*100)/100;
-const boxes=one==='c'?[['Total credit',C,green]]:one==='d'?[['Total debit',D,red],['Paid',paid,green],['Due',due,blue]]:
-[['Total credit',C,green],['Total debit',D,red],[same?(range?'Closing balance':'Balance due'):'Debit minus credit',net,blue]];
-if(range&&range.from)boxes.unshift(['Opening balance',opening,[90,90,90]]);
-const boxW=(W-16-4*(boxes.length-1))/boxes.length;
-boxes.forEach(([name,v,rgb],i)=>{
-const x=8+i*(boxW+4),y=49;doc.setDrawColor(...rgb);doc.setLineWidth(0.5);doc.roundedRect(x,y,boxW,17,2,2,'S');
-doc.setTextColor(90);doc.setFontSize(9);doc.text(name,x+boxW/2,y+6,{align:'center'});
-doc.setTextColor(...rgb);doc.setFont('Poppins','bold');doc.setFontSize(boxes.length>3?12:14);doc.text(rs(v),x+boxW/2,y+13,{align:'center'});doc.setFont('Poppins','normal')});
-doc.setTextColor(0);
+const paidOf=x=>Math.min(x.amt,al.of(x)),paid=Math.round(d.reduce((n,x)=>n+paidOf(x),0)*100)/100,due=Math.round((D-paid)*100)/100;
+const H=doc.internal.pageSize.getHeight(),blue=[22,61,122],tint=[230,236,247],green=[18,117,63],barGreen=[27,154,82],red=[179,38,30],barRed=[217,58,48];
+const font=(size,style='normal',rgb=[27,27,27])=>{doc.setFont('Poppins',style);doc.setFontSize(size);doc.setTextColor(...rgb)};
+const firstPage=doc.getCurrentPageInfo().pageNumber;
+const img=$('logo'),lh=14,lw=lh*img.naturalWidth/img.naturalHeight;
+doc.addImage(img.src,'PNG',11,10,lw,lh,'logo');
+font(12,'bold',blue);doc.text('ROYAL TRADING',14+lw,18.5);
+font(9);doc.text((one==='c'?'Credit':one==='d'?'Debit':'Account')+' statement',W-11,14,{align:'right'});doc.text('Date: '+fmt(today()),W-11,19,{align:'right'});
+if(range)doc.text(label(range),W-11,24,{align:'right'});
+doc.setDrawColor(...blue);doc.setLineWidth(0.3);doc.line(11,28,W-11,28);
+let size=24;font(size,'bold',blue);
+while(size>12&&doc.getTextWidth(t.name)>W-24)doc.setFontSize(--size);
+doc.text(t.name,W/2,38,{align:'center'});
+if(t.addr){font(10);doc.text(t.addr,W/2,44,{align:'center',maxWidth:W-24})}
+doc.line(11,47,W-11,47);
+const bar=one==='c'?['Total received',C]:one==='d'?['Balance due',due]:[same?(range?'Closing balance':'Balance due'):'Debit minus credit',net];
+doc.setFillColor(...blue);doc.rect(11,51,W-22,14,'F');
+font(12,'normal',[255,255,255]);doc.text(bar[0],16,60);
+font(20,'bold',[255,255,255]);doc.text(rs(bar[1]),W-16,60.5,{align:'right'});
+let y=69;
+if(range&&range.from){font(9);doc.text('Opening balance: '+rs(opening),11,y+1);y+=5}
 const unlinked=same?allocate({...t,entries:upto}).unlinked:0;
-if(unlinked>0){doc.setFontSize(9);doc.text('Credit not linked to any bill: '+rs(unlinked),8,71)}
-const title={c:['CREDIT (JAMA)',green],d:['DEBIT (UDHAR)',red]};
-const columnStyles={};
-used.forEach((k,n)=>{const o=n*4;columnStyles[o]={cellWidth:9,halign:'center'};columnStyles[o+1]={cellWidth:one?32:26,halign:'center',fontStyle:'bold'};columnStyles[o+3]={cellWidth:one?30:24}});
-const dAt=one?0:4; // first debit column
-doc.autoTable({startY:74,margin:{left:8,right:8,top:18,bottom:16},
-didDrawPage:h=>{if(h.pageNumber>1){doc.setFont('Poppins','bold');doc.setFontSize(13);doc.setTextColor(23,74,124);doc.text(t.name,W/2,12,{align:'center',maxWidth:W-16});doc.setFont('Poppins','normal');doc.setTextColor(0)}},theme:'grid',rowPageBreak:'avoid',
-head:[used.map(k=>({content:title[k][0]+(same?'':': '+label(opt[k])),colSpan:4,styles:{halign:'center',fillColor:title[k][1]}})),used.flatMap(k=>['Sr','Amount',k==='c'?'Detail':'Bill no. / Status','Date'])],
-body:rows,foot:[used.flatMap(k=>['',rs(k==='c'?C:D),'Total',''])],showFoot:'lastPage',
-styles:{font:'Poppins',fontSize:9,cellPadding:1.8,textColor:20,lineColor:[190,200,210],lineWidth:0.2,valign:'middle'},headStyles:{fillColor:blue,textColor:255,halign:'center'},footStyles:{fillColor:[240,235,220],textColor:20,fontStyle:'bold',fontSize:11},
-columnStyles,
-didParseCell:h=>{if(h.column.index%4===1&&(h.section==='foot'||(h.section==='head'&&h.row.index===1)))h.cell.styles.halign='center'},
-willDrawCell:h=>{const b=d[h.row.index],col=h.column.index;if(h.section!=='body'||opt.d===false||col<dAt||!b)return;
-const cols=h.table.columns,w=cols.slice(dAt).reduce((n,k)=>n+k.width,0),start=h.cell.x-cols.slice(dAt,col).reduce((n,k)=>n+k.width,0);
-const g=Math.max(0,Math.min(h.cell.width,start+w*Math.min(1,al.of(b)/b.amt)-h.cell.x));
-doc.setFillColor(248,208,208);doc.rect(h.cell.x,h.cell.y,h.cell.width,h.cell.height,'F');
-if(g>0){doc.setFillColor(201,236,210);doc.rect(h.cell.x,h.cell.y,g,h.cell.height,'F')}
-h.cell.styles.fillColor=false}});
+if(unlinked>0){font(9);doc.text('Credit not linked to any bill: '+rs(unlinked),11,y+1);y+=5}
+const base={theme:'plain',rowPageBreak:'avoid',showFoot:'lastPage',margin:{left:11,right:11,top:18,bottom:18},
+tableLineColor:blue,tableLineWidth:0.3,
+styles:{font:'Poppins',fontSize:9,cellPadding:2,textColor:27,lineColor:blue,lineWidth:{bottom:0.2},valign:'middle'},
+headStyles:{fontStyle:'bold',fillColor:false,textColor:27},footStyles:{fillColor:tint,fontStyle:'bold',textColor:27}};
+const title=(k,cols)=>[{content:(k==='c'?'CREDIT (JAMA)':'DEBIT (UDHAR)')+(same||(one&&!opt[k])?'':': '+label(opt[k])),colSpan:cols,styles:{halign:'center',fillColor:tint,textColor:blue}}];
+// column headings and totals line up with the figures below them
+const align=right=>h=>{if(right.includes(h.column.index)&&!(h.section==='head'&&h.row.index===0))h.cell.styles.halign='right'};
+if(opt.d!==false){
+const state=x=>al.of(x)>=x.amt?'Paid':al.of(x)?'Part paid':'Due';
+doc.autoTable({...base,startY:y,
+head:[title('d',6),['Sr','Date','Bill no.','Amount','Paid','Due']],
+body:d.map((x,i)=>[i+1,fmt(x.date),[x.bill||'-',state(x),x.det].filter(Boolean).join(', '),rs(x.amt),rs(paidOf(x)),rs(Math.round((x.amt-paidOf(x))*100)/100)]),
+foot:[[{content:'Total'+(D>0?', '+Math.floor(paid/D*100)+'% paid':''),colSpan:3},rs(D),rs(paid),rs(due)]],
+columnStyles:{0:{cellWidth:10},1:{cellWidth:24},3:{cellWidth:28},4:{cellWidth:28},5:{cellWidth:28}},
+didParseCell:h=>{align([3,4,5])(h);
+if(h.section==='foot'&&h.column.index>3)h.cell.styles.textColor=h.column.index===4?green:red;
+if(h.section!=='body')return;
+h.cell.styles.cellPadding={top:2,left:2,right:2,bottom:6};h.cell.styles.valign='top';
+if(h.column.index>=4){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=h.column.index===4?green:red}},
+// the percentage line: green for the paid part, red for the due part
+didDrawCell:h=>{if(h.section!=='body'||h.column.index!==5)return;
+const x=d[h.row.index],part=x.amt>0?Math.min(1,paidOf(x)/x.amt):0,by=h.cell.y+h.cell.height-4,w=W-22-4-22;
+doc.setFillColor(...barRed);doc.rect(13,by,w,2,'F');
+if(part>0){doc.setFillColor(...barGreen);doc.rect(13,by,w*part,2,'F')}
+font(7.5);doc.text(Math.floor(part*100)+'% paid',W-13,by+1.9,{align:'right'})}});
+y=doc.lastAutoTable.finalY+6;
+}
+if(opt.c!==false){
+if(y>H-55){doc.addPage();y=18}
+doc.autoTable({...base,startY:y,
+head:[title('c',5),['Sr','Date','Bill no.','Paid by','Amount']],
+body:c.map((x,i)=>[i+1,fmt(x.date),x.bill||'-',[up(x.by),x.det].filter(Boolean).join(', '),rs(x.amt)]),
+foot:[[{content:'Total credit',colSpan:4},rs(C)]],
+columnStyles:{0:{cellWidth:10},1:{cellWidth:24},2:{cellWidth:45},4:{cellWidth:32}},
+didParseCell:h=>{align([4])(h);if(h.section==='foot'&&h.column.index===4)h.cell.styles.textColor=green}});
+y=doc.lastAutoTable.finalY;
+}else y=doc.lastAutoTable.finalY;
+const lastPage=doc.getNumberOfPages();
+// double frame on every page of this trader
+for(let n=firstPage;n<=lastPage;n++){doc.setPage(n);doc.setDrawColor(...blue);
+doc.setLineWidth(0.7);doc.rect(5,5,W-10,H-19);doc.setLineWidth(0.25);doc.rect(6.5,6.5,W-13,H-22);
+if(n>firstPage){font(12,'bold',blue);doc.text(t.name,W/2,13,{align:'center',maxWidth:W-24})}}
+doc.setPage(lastPage);font(10);doc.setTextColor(0);
+}
+// one page with the totals and every trader's balance
+function summaryPage(doc){
+let D=0,C=0;const rows=data.map(t=>{const a=total(t,'d'),b=total(t,'c');D+=a;C+=b;return{name:up(t.name),a,b,due:(paise(a)-paise(b))/100}}).sort((x,y)=>y.due-x.due);
+const all=(paise(D)-paise(C))/100,age=ageing();
+banner(doc,'Summary of all traders');
+doc.autoTable({startY:34,margin:{left:8,right:8},theme:'grid',styles:{font:'Poppins',fontSize:11,cellPadding:3,halign:'center'},headStyles:{fillColor:[22,61,122]},bodyStyles:{fontStyle:'bold',fontSize:14},
+head:[['Total balance due','Current (0 to 30 days)','More than 30 days old']],body:[[rs(all),rs(age.fresh),rs(age.old)]]});
+doc.autoTable({startY:doc.lastAutoTable.finalY+6,didParseCell:h=>{if(h.column.index>0)h.cell.styles.halign='right'},margin:{left:8,right:8,bottom:16},theme:'grid',styles:{font:'Poppins',fontSize:11,cellPadding:3},columnStyles:{3:{fontStyle:'bold'}},head:[['Trader','Credit','Debit','Balance due']],body:rows.map(o=>[o.name,rs(o.b),rs(o.a),rs(o.due)]),foot:[['Total',rs(C),rs(D),rs(all)]],showFoot:'lastPage',headStyles:{fillColor:[22,61,122]},footStyles:{fillColor:[240,235,220],textColor:20}});
+}
+function footers(doc){
+const pages=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(230,195,106);doc.setLineWidth(0.5);doc.line(8,H-11,W-8,H-11);
+doc.setFont('Poppins','normal');doc.setFontSize(8);doc.setTextColor(110);doc.text('Royal Trading',8,H-6);doc.text('Page '+i+' of '+pages,W-8,H-6,{align:'right'})}
+}
+function makeSummaryPdf(){
+if(!window.jspdf){$('msg').textContent='PDF needs an internet connection. Reload and try again.';return}
+const doc=new window.jspdf.jsPDF();useFont(doc);summaryPage(doc);footers(doc);
+return{name:'summary-'+today()+'.pdf',blob:doc.output('blob')};
 }
 function pdf(all){const f=makePdf(all);if(f)showPdf(f.name,f.blob)}
 function makePdf(all){
@@ -567,14 +607,10 @@ const opt=all?undefined:choice();if(opt===null)return;
 if(!window.jspdf){$('msg').textContent='PDF needs an internet connection. Reload and try again.';return}
 const doc=new window.jspdf.jsPDF();useFont(doc);
 if(all){
-let D=0,C=0;const body=data.map(t=>{const a=total(t,'d'),b=total(t,'c');D+=a;C+=b;return[t.name,rs(b),rs(a),rs(a-b)]});
-banner(doc,'Summary of all traders');
-doc.autoTable({startY:34,didParseCell:h=>{if(h.column.index>0)h.cell.styles.halign='right'},margin:{left:8,right:8,bottom:16},theme:'grid',styles:{font:'Poppins',fontSize:11,cellPadding:3},columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right',fontStyle:'bold'}},head:[['Trader','Credit','Debit','Balance due']],body,foot:[['Total',rs(C),rs(D),rs(D-C)]],showFoot:'lastPage',headStyles:{fillColor:[23,74,124]},footStyles:{fillColor:[240,235,220],textColor:20}});
+summaryPage(doc);
 data.forEach(t=>{doc.addPage();ledgerPage(doc,t)});
 }else ledgerPage(doc,data[cur],opt);
-const pages=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
-for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(230,195,106);doc.setLineWidth(0.5);doc.line(8,H-11,W-8,H-11);
-doc.setFont('Poppins','normal');doc.setFontSize(8);doc.setTextColor(110);doc.text('Royal Trading',8,H-6);doc.text('Page '+i+' of '+pages,W-8,H-6,{align:'right'})}
+footers(doc);
 return{name:(all?'all-ledgers-':data[cur].name.replace(/[^a-z0-9]+/gi,'-')+'-')+(opt&&opt.c===false?'debit-':opt&&opt.d===false?'credit-':'')+today()+'.pdf',blob:doc.output('blob')};
 }
 async function showPdf(name,blob){
@@ -637,9 +673,11 @@ $('sheet').addEventListener('touchstart',ev=>{startY=$('sheet').scrollTop<=0&&!e
 $('sheet').addEventListener('touchmove',ev=>{if(startY===null)return;moved=Math.max(0,ev.touches[0].clientY-startY);if(moved){ev.preventDefault();$('sheet').style.transform='translateY('+moved+'px)'}},{passive:false});
 $('sheet').addEventListener('touchend',()=>{if(startY!==null&&moved>90)goBack();else $('sheet').style.transform='';startY=null});
 $('q').oninput=filterTraders;
-$('waSum').onclick=async()=>{const text=summaryText();
-if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
-location.href='https://wa.me/?text='+encodeURIComponent(text)};
+$('waSum').onclick=async()=>{const f=makeSummaryPdf();if(!f)return;
+const file=new File([f.blob],f.name,{type:'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('msg').textContent='Could not share. Tap View all ledgers as PDF, then Save.'}
+}else{await saveFile(f.name,f.blob);$('msg').textContent=f.name+' is saved. Attach it in WhatsApp.'}};
 $('waShare').onclick=async()=>{const f=makePdf(false);if(!f)return;
 const file=new File([f.blob],f.name,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){
