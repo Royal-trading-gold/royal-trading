@@ -41,6 +41,7 @@ button.card{display:block;width:100%;text-align:left;color:var(--ink);font-weigh
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:.8rem}
 .stats b{display:block;font-size:1rem}
 #view{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}#view[hidden]{display:none}#pages canvas{width:100%;margin-top:10px;background:#fff}
+#view{touch-action:pan-x pan-y}#view .row{position:sticky;top:0;left:0;z-index:1}
 [hidden]{display:none!important}
 section{display:none}section.on{display:block}
 main{padding-bottom:110px}
@@ -411,7 +412,7 @@ doc.setFont('Poppins','normal');doc.setFontSize(8);doc.setTextColor(110);doc.tex
 return{name:(all?'all-ledgers-':data[cur].name.replace(/[^a-z0-9]+/gi,'-')+'-')+(opt&&opt.c===false?'debit-':opt&&opt.d===false?'credit-':'')+today()+'.pdf',blob:doc.output('blob')};
 }
 async function showPdf(name,blob){
-$('pages').textContent='Opening PDF...';$('view').hidden=false;addLayer(()=>{$('view').hidden=true});
+zoomTo(1);$('view').scrollTop=0;$('pages').textContent='Opening PDF...';$('view').hidden=false;addLayer(()=>{$('view').hidden=true});
 $('vsave').onclick=()=>{goBack();saveFile(name,blob)};
 try{
 const pdfDoc=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise;
@@ -420,6 +421,24 @@ for(let n=1;n<=pdfDoc.numPages;n++){const page=await pdfDoc.getPage(n),vp=page.g
 }catch(_){$('pages').textContent='Could not show the PDF here. Tap Save PDF and open the file.'}
 }
 $('vclose').onclick=()=>goBack();
+
+// PDF zoom: pinch to enlarge, double tap to return to normal
+let zoom=1,pinch=0,tapAt=0,down=null;
+function zoomTo(z,cx=0,cy=0){
+const v=$('view'),next=Math.min(4,Math.max(1,z)),k=next/zoom;
+const left=(v.scrollLeft+cx)*k-cx,top=(v.scrollTop+cy)*k-cy;
+zoom=next;$('pages').style.width=zoom*100+'%';v.scrollLeft=left;v.scrollTop=top;
+}
+const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+$('view').addEventListener('touchstart',ev=>{const t=ev.touches;
+if(t.length===2){pinch=gap(t);down=null;tapAt=0}else down=ev.target.closest('#pages')?{x:t[0].clientX,y:t[0].clientY,at:Date.now()}:null},{passive:true});
+$('view').addEventListener('touchmove',ev=>{const t=ev.touches;
+if(t.length!==2||!pinch)return;ev.preventDefault();const d=gap(t);
+zoomTo(zoom*d/pinch,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);pinch=d},{passive:false});
+$('view').addEventListener('touchend',ev=>{if(ev.touches.length<2)pinch=0;
+const p=ev.changedTouches[0],tap=down&&!ev.touches.length&&Date.now()-down.at<250&&Math.hypot(p.clientX-down.x,p.clientY-down.y)<15;down=null;
+if(!tap)return;
+if(Date.now()-tapAt<350){zoomTo(1,0,p.clientY);tapAt=0}else tapAt=Date.now()});
 let view='home';
 function show(v){view=v;document.body.classList.toggle('ledger',v==='ledger');document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.dataset.p===v));document.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('sel',x.dataset.go===v));$('back').hidden=v==='home';scrollTo(0,0)}
 const layers=[];
