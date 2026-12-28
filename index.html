@@ -128,6 +128,43 @@ button.card .top b{color:#1f4e96}button.card .sub{border-color:var(--line)}butto
 .topacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.topacts button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border-radius:14px;font-weight:700;border:2px solid var(--head);background:var(--card);color:var(--head)}.topacts .wa{border-color:#0f7a45;background:#0f7a45;color:#fff;font-size:.9rem}
 .found{display:block;margin-top:6px;font-weight:700;color:var(--head)}
 #period{display:grid;gap:6px;margin:0 0 10px;font-size:.85rem}#period [hidden]{display:none}#period select,#period input:not([type=checkbox]){width:100%}#period fieldset{display:grid;gap:6px;margin:0;padding:8px;border:1px solid var(--line);border-radius:12px;min-width:0}#period .pc{display:grid;grid-template-columns:1fr 1fr;gap:8px}#period .beg{grid-column:1/-1;display:flex;gap:8px;align-items:center}#period .beg input{width:20px;min-height:20px}#perr{margin:0;color:var(--dr)}#perr:empty{display:none}
+/* trader page */
+#view{z-index:7}
+.topacts{grid-template-columns:1fr}
+body.ledger header,body.ledger #back,body.ledger nav{display:none}
+body.ledger main{padding-top:0}
+#hero{margin:0 -16px 12px;background:#1f4e96;color:#fff;padding:8px 16px 14px;border-bottom:3px solid #e6c36a}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#hback{background:none;border:0;color:#fff;padding:10px 10px 10px 0}
+.hrow.mid{align-items:flex-end;flex-wrap:wrap;margin:6px 0 10px}.hrow.mid>div{min-width:0}.hrow.mid span{font-size:.8rem}
+#title{margin:0;text-align:left;color:#fff;font:700 1.25rem/1.25 system-ui,sans-serif}
+#title small{color:#fff;font-size:.8rem;margin:0}
+#tbal{margin-left:auto;color:#ffe39a;font-size:1.9rem;font-variant-numeric:tabular-nums}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}#stats div{background:#ffffff1f;border-radius:10px;padding:7px 10px;font-size:.8rem}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px}
+#tabs button{border:0;border-radius:11px;min-height:42px}#tabs button.sel{background:#1f4e96;color:#fff}
+#led{display:block;margin-top:10px}
+.sec{display:flex;justify-content:space-between;gap:8px;margin:4px 2px;font-weight:700;font-size:.82rem;color:var(--dr);text-transform:uppercase}
+.bill{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:8px}
+.bill .open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;color:var(--ink);font-weight:400;padding:12px}
+.badge{flex:0 0 52px;height:52px;border-radius:12px;background:var(--dr);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;line-height:1.1}
+.badge small{font-weight:400;font-size:.65rem}.badge.new{background:#1f4e96}.badge.ok{background:var(--cr)}
+.info{min-width:0;overflow-wrap:anywhere;text-transform:uppercase}.info b{display:block}.info span{display:block;font-size:.75rem;opacity:.7;text-transform:none}
+.side{text-align:right;padding-right:12px}.side b{display:block;font-size:1.15rem;color:var(--dr)}.side b.cr{color:var(--cr)}
+.side button{border:0;background:none;color:var(--cr);padding:6px 0 6px 14px;font-size:.85rem}
+.fold{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:10px;border-radius:14px;padding:13px 12px;text-align:left}.fold.cr{color:var(--cr)}.fold span:last-child{font-weight:400}
+.month{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}.month.on{border:2px solid #1f4e96}
+.month>button{display:block;width:100%;border:0;background:none;text-align:left;padding:10px 12px}
+.month .mt{display:flex;justify-content:space-between}.month .ms{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.8rem;font-weight:400}
+.cols{display:grid;grid-template-columns:1fr 1fr}.cols>div{min-width:0}.cols>div+div{border-left:2px solid #e6c36a}
+.cols h3{border:0!important;border-radius:0!important;margin:0!important;padding:7px;text-align:center;font-size:.85rem;color:#fff;background:var(--cr)!important}.cols>div+div h3{background:var(--dr)!important}
+.cols button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;padding:8px 10px;overflow-wrap:anywhere}
+.cols button span{display:block;font-size:.72rem;font-weight:400;color:var(--ink);opacity:.75;text-transform:uppercase}
+.note{font-size:.82rem;color:var(--dr);margin:10px 2px}.empty{text-align:center;opacity:.7;margin:18px 0}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr 1fr 1.7fr 1.7fr;gap:8px;max-width:760px;margin:auto;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#bar button{min-height:50px;border-radius:14px;padding:6px;font-weight:700;color:#fff;border:2px solid transparent}
+#bar #barPdf{background:#fff;color:#1f4e96;border-color:#1f4e96}#bar #barWa{background:#0f7a45}#bar #newC{background:var(--cr)}#bar #newD{background:var(--dr)}
+#delE{margin:14px auto 0}
 </style>
 </head>
 <body>
@@ -145,31 +182,14 @@ button.card .top b{color:#1f4e96}button.card .sub{border-color:var(--line)}butto
 </section>
 <section data-p="summary"><h2>Summary of all traders</h2><div id="allstats" class="stats"></div>
 <button class="link" id="pdfAll">View all ledgers as PDF</button></section>
-<section data-p="ledger"><h2 id="title"></h2>
-<div class="topacts"><button id="pdfOne">View ledger</button><button class="wa" id="waShare"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg> Send to WhatsApp</button></div>
-<div id="period">
-<label for="incl">Statement includes</label>
-<select id="incl"><option value="both">Credit and Debit</option><option value="c">Credit only</option><option value="d">Debit only</option></select>
-<fieldset id="cbox"><legend>Credit dates</legend>
-<select id="cper" aria-label="Credit dates"><option value="all">All time</option><option value="month">Monthly</option><option value="fy">Financial year (Apr to Mar)</option><option value="year">Calendar year</option><option value="custom">Custom dates</option></select>
-<input id="cpm" type="month" aria-label="Month" hidden>
-<select id="cpy" aria-label="Year" hidden></select>
-<div id="cpc" class="pc" hidden><label class="beg"><input id="cbeg" type="checkbox"> From the beginning</label><label>From<input id="cfrom" type="date"></label><label>To<input id="cto" type="date"></label></div>
-</fieldset>
-<fieldset id="dbox"><legend>Debit dates</legend>
-<select id="dper" aria-label="Debit dates"><option value="all">All time</option><option value="month">Monthly</option><option value="fy">Financial year (Apr to Mar)</option><option value="year">Calendar year</option><option value="custom">Custom dates</option></select>
-<input id="dpm" type="month" aria-label="Month" hidden>
-<select id="dpy" aria-label="Year" hidden></select>
-<div id="dpc" class="pc" hidden><label class="beg"><input id="dbeg" type="checkbox"> From the beginning</label><label>From<input id="dfrom" type="date"></label><label>To<input id="dto" type="date"></label></div>
-</fieldset>
-<p id="perr" role="alert"></p>
-</div>
-<button class="main big" id="newE">+ Add entry</button>
-
-<div id="stats" class="stats"></div>
+<section data-p="ledger">
+<div id="hero"><div class="hrow"><button type="button" id="hback">‹ Back</button><b>ROYAL TRADING</b></div>
+<div class="hrow mid"><div><h2 id="title"></h2><span>Balance due</span></div><strong id="tbal"></strong></div>
+<div id="stats"></div></div>
+<div id="tabs"></div>
 <div id="led"></div>
 <button class="link dr" id="delT">Delete this trader</button>
-
+<div id="bar"><button type="button" id="barPdf">PDF</button><button type="button" id="barWa" aria-label="Send to WhatsApp">➤</button><button type="button" id="newC">+ Credit</button><button type="button" id="newD">+ Debit</button></div>
 </section>
 <section data-p="backup"><div class="account"><h2>Account</h2>
 <form id="login" class="row" hidden><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button>Sign in</button></form>
@@ -198,6 +218,27 @@ button.card .top b{color:#1f4e96}button.card .sub{border-color:var(--line)}butto
 <input id="det" placeholder="Detail">
 <button id="save">Add entry</button>
 </form>
+<button type="button" id="delE" class="link dr" hidden>Delete this entry</button>
+<div id="pbox" hidden>
+<div id="period">
+<label for="incl">Statement includes</label>
+<select id="incl"><option value="both">Credit and Debit</option><option value="c">Credit only</option><option value="d">Debit only</option></select>
+<fieldset id="cbox"><legend>Credit dates</legend>
+<select id="cper" aria-label="Credit dates"><option value="all">All time</option><option value="month">Monthly</option><option value="fy">Financial year (Apr to Mar)</option><option value="year">Calendar year</option><option value="custom">Custom dates</option></select>
+<input id="cpm" type="month" aria-label="Month" hidden>
+<select id="cpy" aria-label="Year" hidden></select>
+<div id="cpc" class="pc" hidden><label class="beg"><input id="cbeg" type="checkbox"> From the beginning</label><label>From<input id="cfrom" type="date"></label><label>To<input id="cto" type="date"></label></div>
+</fieldset>
+<fieldset id="dbox"><legend>Debit dates</legend>
+<select id="dper" aria-label="Debit dates"><option value="all">All time</option><option value="month">Monthly</option><option value="fy">Financial year (Apr to Mar)</option><option value="year">Calendar year</option><option value="custom">Custom dates</option></select>
+<input id="dpm" type="month" aria-label="Month" hidden>
+<select id="dpy" aria-label="Year" hidden></select>
+<div id="dpc" class="pc" hidden><label class="beg"><input id="dbeg" type="checkbox"> From the beginning</label><label>From<input id="dfrom" type="date"></label><label>To<input id="dto" type="date"></label></div>
+</fieldset>
+<p id="perr" role="alert"></p>
+</div>
+<div class="topacts"><button id="pdfOne">View ledger</button><button class="wa" id="waShare"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg> Send to WhatsApp</button></div>
+</div>
 </div></div>
 <nav><button data-go="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Traders</span></button><button data-go="summary"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Summary</span></button><button data-go="backup"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Backup</span></button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -281,6 +322,35 @@ if(bills.length){const line=document.createElement('span');line.className='found
 const show=hit||bills.length>0;el.style.display=show?'':'none';if(show)found++});
 $('none').hidden=found>0;
 }
+let tab='pend',folds={},months=null;
+const day=(d,o)=>new Date(d+'T00:00').toLocaleDateString('en-GB',o);
+const paise=v=>Math.round(v*100);
+const sum=(a,f)=>a.reduce((n,o)=>n+paise(f(o)),0)/100;
+function drawLedger(t){
+$('tbal').textContent=money((paise(total(t,'d'))-paise(total(t,'c')))/100);
+$('stats').innerHTML=`<div>Credit <b>${money(total(t,'c'))}</b></div><div>Debit <b>${money(total(t,'d'))}</b></div>`;
+const al=allocate(t),all=t.entries.map((x,i)=>({x,i}));
+const bills=all.filter(o=>o.x.type==='d').sort((p,q)=>stamp(p.x).localeCompare(stamp(q.x))).map(o=>({...o,paid:al.of(o.x),due:(paise(o.x.amt)-paise(al.of(o.x)))/100,age:o.x.date?Math.round((Date.parse(today())-Date.parse(o.x.date))/864e5):null}));
+const pending=bills.filter(o=>o.due>0);
+$('tabs').innerHTML=[['pend','Pending bills ('+pending.length+')'],['month','Month-wise']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'sel':''}">${n}</button>`).join('');
+const row=o=>{const x=o.x,done=o.due<=0,old=o.age===null||o.age>30;
+return `<div class="bill"><button type="button" class="open" data-edit="${o.i}"><span class="badge ${done?'ok':old?'':'new'}">${done?'✓':o.age===null?'?':o.age}<small>${done?'paid':o.age===1?'day':o.age===null?'no date':'days'}</small></span><span class="info"><b>${x.bill?'Bill '+esc(x.bill):'No bill no.'}</b><span>${x.date?day(x.date,{day:'numeric',month:'short',year:'numeric'}):'No date'}</span><span>${done?'Fully paid':o.paid?'Paid '+money(o.paid)+' of '+money(x.amt):'No payment yet'}</span></span></button><div class="side"><b class="${done?'cr':''}">${money(done?x.amt:o.due)}</b>${!done&&x.bill?`<button type="button" data-pay="${o.i}">+ Pay</button>`:''}</div></div>`};
+const fold=(k,name,list,value,cls='')=>list.length?`<button type="button" class="fold ${cls}" data-fold="${k}" aria-expanded="${!!folds[k]}"><span>${name} (${list.length})</span><span>${money(value)} ${folds[k]?'▴':'▾'}</span></button>`+(folds[k]?list.map(row).join(''):''):'';
+if(tab==='pend'){
+const old=pending.filter(o=>o.age===null||o.age>30),fresh=pending.filter(o=>!old.includes(o)),done=bills.filter(o=>o.due<=0);
+$('led').innerHTML=(al.unlinked>0?`<p class="note">${money(al.unlinked)} of credit is not linked to any bill. Open that payment in Month-wise and select bills.</p>`:'')
++(old.length?`<div class="sec"><span>Older than 30 days (${old.length})</span><span>${money(sum(old,o=>o.due))}</span></div>`+old.map(row).join(''):'')
++(pending.length?'':'<p class="empty">No pending bills</p>')
++fold('new','Under 30 days',fresh,sum(fresh,o=>o.due))
++fold('paid','Paid bills',done.reverse(),sum(done,o=>o.x.amt),'cr');
+return}
+const groups={};all.sort((p,q)=>stamp(q.x).localeCompare(stamp(p.x))).forEach(o=>(groups[(o.x.date||'').slice(0,7)]??=[]).push(o));
+const keys=Object.keys(groups).sort().reverse();
+months??=new Set(keys.slice(0,1));
+const cell=({x,i})=>`<button type="button" data-edit="${i}" class="${x.type==='c'?'cr':'dr'}">${money(x.amt)}<span>${[x.date?day(x.date,{day:'2-digit',month:'short'}):'No date',x.type==='d'?x.bill&&'Bill '+esc(x.bill):esc(x.by)||(x.bill&&'Bill '+esc(x.bill))].filter(Boolean).join(' · ')}</span>${x.det?'<span>'+esc(x.det)+'</span>':''}</button>`;
+$('led').innerHTML=keys.map(k=>{const g=groups[k],on=months.has(k),c=g.filter(o=>o.x.type==='c'),d=g.filter(o=>o.x.type==='d');
+return `<div class="month ${on?'on':''}"><button type="button" data-month="${k}" aria-expanded="${on}"><span class="mt"><span>${k?day(k+'-01',{month:'long',year:'numeric'}):'No date'}</span><span>${on?'▴':'▾'}</span></span><span class="ms"><span class="cr">Credit ${money(sum(c,o=>o.x.amt))}</span><span class="dr">Debit ${money(sum(d,o=>o.x.amt))}</span></span></button>${on?`<div class="cols"><div><h3>Credit</h3>${c.map(cell).join('')}</div><div><h3>Debit</h3>${d.map(cell).join('')}</div></div>`:''}</div>`}).join('')||'<p class="empty">No entries yet</p>';
+}
 function draw(){
 $('delT').textContent='Delete this trader';$('delT').dataset.sure='';
 data.forEach(t=>{t.name=up(t.name);t.addr=up(t.addr);t.entries.forEach(x=>{x.bill=up(x.bill);x.det=up(x.det)})});
@@ -292,21 +362,20 @@ filterTraders();
 $('allstats').innerHTML=`<div>Debit<b class="dr">${money(D)}</b></div><div>Credit<b class="cr">${money(C)}</b></div><div>Balance due<b>${money(D-C)}</b></div><div>Traders<b>${data.length}</b></div>`;
 const t=data[cur];$('title').innerHTML=esc(t.name)+(t.addr?'<small>'+esc(t.addr)+'</small>':'')
 
-$('stats').innerHTML=`<div>Credit<b class="cr">${money(total(t,'c'))}</b></div><div>Debit<b class="dr">${money(total(t,'d'))}</b></div><div>Balance due<b>${money(Math.round((total(t,'d')-total(t,'c'))*100)/100)}</b></div>`;
-const list=t.entries.map((x,i)=>({x,i})).sort((p,q)=>((q.x.date||'')+(q.x.time||'')).localeCompare((p.x.date||'')+(p.x.time||'')));
-const al=allocate(t);
-const pc=x=>x.amt>0?Math.min(100,al.of(x)/x.amt*100):0;
-const col=(k,title)=>`<div><h3 class="${k==='c'?'cr':'dr'}">${title}</h3>`+(list.filter(o=>o.x.type===k).map(({x,i})=>`<div class="card ${k}" ${k==='d'?`style="background:linear-gradient(90deg,var(--ok) ${pc(x)}%,var(--due) ${pc(x)}%)"`:''}><b class="amt">${money(x.amt)}</b><div class="when">${fmt(x.date)||'No date'} · ${tm(x.time).trim()||'No time'}</div>${x.bill?'<div>Bill '+esc(x.bill)+'</div>':''}<div>${x.by?'<b>'+esc(x.by)+'</b> ':''}${esc(x.det)}</div>${k==='d'?`<div><b>${pc(x)>=100?'PAID':al.of(x)?'Paid '+money(al.of(x))+', due '+money(Math.round((x.amt-al.of(x))*100)/100):'DUE'}</b></div>`:''}<div class="acts"><button data-edit="${i}">Edit</button><button data-del="${i}">Delete</button></div></div>`).join('')||'<p>No entries</p>')+'</div>';
-$('led').innerHTML=col('c','Credit (Jama)')+col('d','Debit (Udhar)')+(al.unlinked>0?`<p style="grid-column:1/-1">${money(al.unlinked)} of credit is not linked to any bill. Tap Edit on that payment and select bills.</p>`:'');
+drawLedger(t);
+$('delE').hidden=edit<0;$('delE').textContent='Delete this entry';$('delE').dataset.sure='';
 $('amt').dataset.auto='';picker();
 $('save').textContent=edit<0?'Add entry':'Save changes';
 drawHist();
 }
 document.addEventListener('click',ev=>{const el=ev.target.closest('button');if(!el)return;const b=el.dataset;
-if(b.open){cur=+b.open;edit=-1;$('f').reset();draw();$('title').scrollIntoView()}
+if(b.open){cur=+b.open;edit=-1;tab='pend';folds={};months=null;$('msg').textContent='';$('f').reset();draw()}
 if(b.edit){edit=+b.edit;const x=data[cur].entries[edit];for(const k of ['type','amt','bill','date','det','by','time'])$(k).value=x[k]||'';draw()}
 if(b.undo)undo(b.undo);
-if(b.del){if(!b.sure){b.sure=1;el.textContent='Tap again';return}data[cur].entries.splice(+b.del,1);edit=-1;$('f').reset();store();draw()}
+if(b.tab){tab=b.tab;draw()}
+if(b.fold){folds[b.fold]=!folds[b.fold];draw()}
+if(b.month!==undefined){months.has(b.month)?months.delete(b.month):months.add(b.month);draw()}
+if(b.pay!==undefined)newEntry('c',data[cur].entries[+b.pay].bill)
 });
 $('f').onsubmit=ev=>{ev.preventDefault();const x=e($('type').value,+$('amt').value,up($('bill').value),$('date').value,up($('det').value),$('by').value);
 const now=new Date();x.date=x.date||now.toLocaleDateString('en-CA');x.time=$('time').value||(edit<0?now.toTimeString().slice(0,5):'');
@@ -315,7 +384,7 @@ $('delT').onclick=()=>{const el=$('delT');
 if(data.length<2){el.textContent='Add another trader before deleting the only one';return}
 if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Tap again to delete '+data[cur].name;return}
 data.splice(cur,1);cur=0;edit=-1;$('f').reset();store();draw();goBack();$('msg').textContent='Trader deleted. You can undo it on the Backup page for 30 days.'};
-$('addT').onclick=()=>{const n=up($('tn').value);if(!n)return;data.push({name:n,addr:up($('ta').value),entries:[]});cur=data.length-1;edit=-1;$('tn').value=$('ta').value='';store();draw();
+$('addT').onclick=()=>{const n=up($('tn').value);if(!n)return;data.push({name:n,addr:up($('ta').value),entries:[]});cur=data.length-1;edit=-1;tab='pend';folds={};months=null;$('tn').value=$('ta').value='';store();draw();
 // the sheet's Back step now belongs to the new trader's page
 $('shade').hidden=true;layers[layers.length-1]=goHome;show('ledger')};
 async function saveFile(filename,blob){
@@ -449,13 +518,20 @@ const locked=()=>document.body.classList.contains('locked');
 function goHome(){edit=-1;$('f').reset();draw();show(locked()?'backup':'home')}
 function sheetOff(){$('shade').hidden=true;$('sheet').style.transform='';edit=-1;$('f').reset();$('tn').value=$('ta').value='';draw()}
 function sheet(kind){
-$('tform').hidden=kind!=='trader';$('f').hidden=kind!=='entry';
-$('stitle').textContent=kind==='trader'?'New trader':edit<0?'New entry':'Edit entry';
+const share=kind==='pdf'||kind==='wa';
+$('tform').hidden=kind!=='trader';$('f').hidden=kind!=='entry';$('pbox').hidden=!share;$('delE').hidden=kind!=='entry'||edit<0;$('pdfOne').hidden=kind!=='pdf';$('waShare').hidden=kind!=='wa';
+$('stitle').textContent=share?(kind==='pdf'?'PDF statement':'Send to WhatsApp'):kind==='trader'?'New trader':edit<0?'New entry':'Edit entry';
 if($('shade').hidden){$('shade').hidden=false;addLayer(sheetOff)}
 $('sheet').scrollTop=0;
 }
 $('newT').onclick=()=>sheet('trader');
-$('newE').onclick=()=>{edit=-1;$('f').reset();draw();sheet('entry')};
+function newEntry(type,bill=''){edit=-1;$('f').reset();$('type').value=type;$('bill').value=bill;draw();sheet('entry')}
+$('newC').onclick=()=>newEntry('c');$('newD').onclick=()=>newEntry('d');
+$('barPdf').onclick=()=>sheet('pdf');$('barWa').onclick=()=>sheet('wa');
+$('hback').onclick=()=>layers.length?goBack():goHome();
+$('delE').onclick=()=>{const el=$('delE');if(edit<0)return;
+if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Tap again to delete';return}
+data[cur].entries.splice(edit,1);edit=-1;$('f').reset();store();draw();goBack();$('msg').textContent='Entry deleted. You can undo it on the Backup page for 30 days.'};
 $('sclose').onclick=goBack;
 $('shade').onclick=ev=>{if(ev.target===$('shade'))goBack()};
 // drag the sheet down to close it
@@ -467,8 +543,9 @@ $('q').oninput=filterTraders;
 $('waShare').onclick=async()=>{const f=makePdf(false);if(!f)return;
 const file=new File([f.blob],f.name,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){
-try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('msg').textContent='Could not share. Use View this ledger as PDF, then Save.'}
-}else await saveFile(f.name,f.blob)};
+try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')$('msg').textContent='Could not share. Tap PDF, View ledger, then Save.';if(!$('shade').hidden)goBack();return}
+}else await saveFile(f.name,f.blob);
+if(!$('shade').hidden)goBack()};
 // statement choice: which sides, and the dates for each side
 const SIDES=['c','d'];
 function periodFields(s){
