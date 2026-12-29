@@ -255,6 +255,9 @@ body.locked #lastb,body.locked #exp,body.locked #restore{display:none}
 .hitem button:disabled{opacity:.5}
 .whoami{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;font-size:.85rem;overflow-wrap:anywhere}
 #out{margin:0 0 0 auto;min-height:44px;border:0;background:none;color:var(--dr);font-weight:700}
+.fitamt{white-space:nowrap}
+#allstats.stats .sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#allstats.stats .sgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols>div{min-width:0}
 </style>
 </head>
 <body>
@@ -447,7 +450,7 @@ if(bills.length){const line=document.createElement('span');line.className='found
 const show=(hit||bills.length>0)&&(chip==='all'||el.dataset.state===chip);el.style.display=show?'':'none';if(show)found++});
 $('none').hidden=found>0;
 }
-let tab='pend',folds={},months=null;
+let tab='month',folds={},months=null;
 const day=(d,o)=>new Date(d+'T00:00').toLocaleDateString('en-GB',o);
 const paise=v=>Math.round(v*100);
 const sum=(a,f)=>a.reduce((n,o)=>n+paise(f(o)),0)/100;
@@ -457,9 +460,9 @@ $('stats').innerHTML=`<div>Credit <b>${money(total(t,'c'))}</b></div><div>Debit 
 const al=allocate(t),all=t.entries.map((x,i)=>({x,i}));
 const bills=all.filter(o=>o.x.type==='d').sort((p,q)=>stamp(p.x).localeCompare(stamp(q.x))).map(o=>({...o,paid:al.of(o.x),due:(paise(o.x.amt)-paise(al.of(o.x)))/100,age:o.x.date?Math.round((Date.parse(today())-Date.parse(o.x.date))/864e5):null}));
 const pending=bills.filter(o=>o.due>0);
-$('tabs').innerHTML=[['pend','Pending bills ('+pending.length+')'],['month','Month-wise']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'sel':''}">${n}</button>`).join('');
+$('tabs').innerHTML=[['month','Month-wise'],['pend','Pending bills ('+pending.length+')']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${tab===k?'sel':''}">${n}</button>`).join('');
 const row=o=>{const x=o.x,done=o.due<=0,old=o.age===null||o.age>30;
-return `<div class="bill"><button type="button" class="open" data-edit="${o.i}"><span class="badge ${done?'ok':old?'':'new'}">${done?'✓':o.age===null?'?':o.age}<small>${done?'paid':o.age===1?'day':o.age===null?'no date':'days'}</small></span><span class="info"><b>${x.bill?'Bill '+esc(x.bill):'No bill no.'}</b><span>${x.date?day(x.date,{day:'numeric',month:'short',year:'numeric'}):'No date'}</span><span>${done?'Fully paid':o.paid?'Paid '+money(o.paid)+' of '+money(x.amt):'No payment yet'}</span></span></button><div class="side"><b class="${done?'cr':''}">${money(done?x.amt:o.due)}</b>${!done&&x.bill?`<button type="button" data-pay="${o.i}">+ Pay</button>`:''}</div></div>`};
+return `<div class="bill"><button type="button" class="open" data-edit="${o.i}"><span class="badge ${done?'ok':old?'':'new'}">${done?'✓':o.age===null?'?':o.age}<small>${done?'paid':o.age===1?'day':o.age===null?'no date':'days'}</small></span><span class="info"><b>${x.bill?'Bill '+esc(x.bill):'No bill no.'}</b><span>${x.date?day(x.date,{day:'numeric',month:'short',year:'numeric'}):'No date'}</span><span>${done?'Fully paid':o.paid?'Paid\u00a0'+money(o.paid)+' of\u00a0'+money(x.amt):'No payment yet'}</span></span></button><div class="side"><b class="${done?'cr':''}">${money(done?x.amt:o.due)}</b>${!done&&x.bill?`<button type="button" data-pay="${o.i}">+ Pay</button>`:''}</div></div>`};
 const fold=(k,name,list,value,cls='')=>list.length?`<button type="button" class="fold ${cls}" data-fold="${k}" aria-expanded="${!!folds[k]}"><span>${name} (${list.length})</span><span>${money(value)} ${folds[k]?'▴':'▾'}</span></button>`+(folds[k]?list.map(row).join(''):''):'';
 if(tab==='pend'){
 const old=pending.filter(o=>o.age===null||o.age>30),fresh=pending.filter(o=>!old.includes(o)),done=bills.filter(o=>o.due<=0);
@@ -513,7 +516,7 @@ $('save').textContent=edit<0?'Add entry':'Save changes';
 drawHist();
 }
 document.addEventListener('click',ev=>{const el=ev.target.closest('button');if(!el)return;const b=el.dataset;
-if(b.open){cur=+b.open;edit=-1;tab='pend';folds={};months=null;$('msg').textContent='';$('f').reset();draw()}
+if(b.open){cur=+b.open;edit=-1;tab='month';folds={};months=null;$('msg').textContent='';$('f').reset();draw()}
 if(b.edit){edit=+b.edit;const x=data[cur].entries[edit];for(const k of ['type','amt','bill','date','det','by','time'])$(k).value=x[k]||'';draw()}
 if(b.undo)undo(b.undo);
 if(b.tab){tab=b.tab;draw()}
@@ -528,7 +531,7 @@ $('delT').onclick=()=>{const el=$('delT');
 if(data.length<2){el.textContent='Add another trader before deleting the only one';return}
 if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Tap again to delete '+data[cur].name;return}
 data.splice(cur,1);cur=0;edit=-1;$('f').reset();store();draw();goBack();$('msg').textContent='Trader deleted. You can undo it on the Backup page for 30 days.'};
-$('addT').onclick=()=>{const n=up($('tn').value);if(!n)return;data.push({name:n,addr:up($('ta').value),entries:[]});cur=data.length-1;edit=-1;tab='pend';folds={};months=null;$('tn').value=$('ta').value='';store();draw();
+$('addT').onclick=()=>{const n=up($('tn').value);if(!n)return;data.push({name:n,addr:up($('ta').value),entries:[]});cur=data.length-1;edit=-1;tab='month';folds={};months=null;$('tn').value=$('ta').value='';store();draw();
 // the sheet's Back step now belongs to the new trader's page
 $('shade').hidden=true;layers[layers.length-1]=goHome;show('ledger')};
 async function saveFile(filename,blob){
@@ -569,70 +572,79 @@ const c=side('c'),d=side('d');
 const C=total({entries:c},'c'),D=total({entries:d},'d'),net=Math.round((opening+D-C)*100)/100;
 // how much of the listed debits has been paid
 const paidOf=x=>Math.min(x.amt,al.of(x)),paid=Math.round(d.reduce((n,x)=>n+paidOf(x),0)*100)/100,due=Math.round((D-paid)*100)/100;
-const H=doc.internal.pageSize.getHeight(),blue=[22,61,122],tint=[230,236,247],green=[18,117,63],barGreen=[27,154,82],red=[179,38,30],barRed=[217,58,48];
+const H=doc.internal.pageSize.getHeight(),blue=[22,61,122],tint=[230,236,247],green=[18,117,63],red=[179,38,30],paleGreen=[143,212,167],paleRed=[248,211,208];
 const font=(size,style='normal',rgb=[27,27,27])=>{doc.setFont('Poppins',style);doc.setFontSize(size);doc.setTextColor(...rgb)};
 const firstPage=doc.getCurrentPageInfo().pageNumber;
-const img=$('logo'),lh=14,lw=lh*img.naturalWidth/img.naturalHeight;
-doc.addImage(img.src,'PNG',11,10,lw,lh,'logo');
-font(12,'bold',blue);doc.text('ROYAL TRADING',14+lw,18.5);
-font(9);doc.text((one==='c'?'Credit':one==='d'?'Debit':'Account')+' statement',W-11,14,{align:'right'});doc.text('Date: '+fmt(today()),W-11,19,{align:'right'});
-if(range)doc.text(label(range),W-11,24,{align:'right'});
-doc.setDrawColor(...blue);doc.setLineWidth(0.3);doc.line(11,28,W-11,28);
-let size=24;font(size,'bold',blue);
-while(size>12&&doc.getTextWidth(t.name)>W-24)doc.setFontSize(--size);
-doc.text(t.name,W/2,38,{align:'center'});
-if(t.addr){font(10);doc.text(t.addr,W/2,44,{align:'center',maxWidth:W-24})}
-doc.line(11,47,W-11,47);
-const bar=one==='c'?['Total received',C]:one==='d'?['Balance due',due]:[same?(range?'Closing balance':'Balance due'):'Debit minus credit',net];
-doc.setFillColor(...blue);doc.rect(11,51,W-22,14,'F');
-font(12,'normal',[255,255,255]);doc.text(bar[0],16,60);
-font(20,'bold',[255,255,255]);doc.text(rs(bar[1]),W-16,60.5,{align:'right'});
-let y=69;
+const img=$('logo'),lh=17,lw=lh*img.naturalWidth/img.naturalHeight;
+doc.addImage(img.src,'PNG',11,9,lw,lh,'logo');
+font(13,'bold',blue);doc.text('ROYAL TRADING',14+lw,19.5);
+font(9);doc.text((one==='c'?'Credit':one==='d'?'Debit':'Account')+' statement',W-11,15,{align:'right'});doc.text('Date: '+fmt(today()),W-11,20,{align:'right'});
+if(range)doc.text(label(range),W-11,25,{align:'right'});
+doc.setDrawColor(...blue);doc.setLineWidth(0.8);doc.line(11,29,W-11,29);
+let size=22;font(size,'bold',blue);
+while(size>11&&doc.getTextWidth(t.name)>W-22)doc.setFontSize(--size);
+doc.text(t.name,11,40);
+let y=45;
+if(t.addr){font(10);const lines=doc.splitTextToSize(t.addr,W-22);doc.text(lines,11,y);y+=lines.length*4.5}
 if(range&&range.from){font(9);doc.text('Opening balance: '+rs(opening),11,y+1);y+=5}
 const unlinked=same?allocate({...t,entries:upto}).unlinked:0;
 if(unlinked>0){font(9);doc.text('Credit not linked to any bill: '+rs(unlinked),11,y+1);y+=5}
+const grey=[170,170,170];
 const base={theme:'plain',rowPageBreak:'avoid',showFoot:'lastPage',margin:{left:11,right:11,top:18,bottom:18},
-tableLineColor:blue,tableLineWidth:0.3,
-styles:{font:'Poppins',fontSize:9,cellPadding:2,textColor:27,lineColor:blue,lineWidth:{bottom:0.2},valign:'middle'},
-headStyles:{fontStyle:'bold',fillColor:false,textColor:27},footStyles:{fillColor:tint,fontStyle:'bold',textColor:27}};
-const title=(k,cols)=>[{content:(k==='c'?'CREDIT (JAMA)':'DEBIT (UDHAR)')+(same||(one&&!opt[k])?'':': '+label(opt[k])),colSpan:cols,styles:{halign:'center',fillColor:tint,textColor:blue}}];
+tableLineColor:blue,tableLineWidth:0.5,
+styles:{font:'Poppins',fontSize:9,cellPadding:2.4,textColor:27,lineColor:grey,lineWidth:{bottom:0.2},valign:'middle'},
+headStyles:{fontStyle:'bold',fillColor:false,textColor:27,lineColor:blue},footStyles:{fillColor:false,fontStyle:'bold',textColor:27,lineColor:blue,lineWidth:{top:0.3}}};
+const title=(k,cols)=>[{content:(k==='c'?'CREDIT (JAMA)':'DEBIT (UDHAR)')+(same||(one&&!opt[k])?'':': '+label(opt[k])),colSpan:cols,styles:{halign:'center',fillColor:tint,textColor:blue,lineWidth:{bottom:0.5}}}];
 // column headings and totals line up with the figures below them
 const align=right=>h=>{if(right.includes(h.column.index)&&!(h.section==='head'&&h.row.index===0))h.cell.styles.halign='right'};
+// a large amount gets smaller letters instead of breaking onto a second line
+const fitAmount=(h,width)=>{const text=String(h.cell.text.join(''));if(!text.includes('₹'))return;
+const s=h.cell.styles;doc.setFont('Poppins',s.fontStyle);doc.setFontSize(s.fontSize);
+const need=doc.getTextWidth(text),room=width-5.2;if(need>room)s.fontSize=s.fontSize*room/need};
+y+=2;
 if(opt.d!==false){
 const state=x=>al.of(x)>=x.amt?'Paid':al.of(x)?'Part paid':'Due';
 doc.autoTable({...base,startY:y,
-head:[title('d',6),['Sr','Date','Bill no.','Amount','Paid','Due']],
-body:d.map((x,i)=>[i+1,fmt(x.date),[x.bill||'-',state(x),x.det].filter(Boolean).join(', '),rs(x.amt),rs(paidOf(x)),rs(Math.round((x.amt-paidOf(x))*100)/100)]),
-foot:[[{content:'Total'+(D>0?', '+Math.floor(paid/D*100)+'% paid':''),colSpan:3},rs(D),rs(paid),rs(due)]],
-columnStyles:{0:{cellWidth:10},1:{cellWidth:24},3:{cellWidth:28},4:{cellWidth:28},5:{cellWidth:28}},
+head:[title('d',6),['Date','Bill','Status','Amount','Paid','Due']],
+body:d.map(x=>[fmt(x.date),x.bill||'-',[state(x),x.det].filter(Boolean).join(', '),rs(x.amt),rs(paidOf(x)),rs(Math.round((x.amt-paidOf(x))*100)/100)]),
+foot:[[{content:'Total',colSpan:3},rs(D),rs(paid),rs(due)]],
+columnStyles:{0:{cellWidth:24},1:{cellWidth:20},3:{cellWidth:31},4:{cellWidth:31},5:{cellWidth:31}},
 didParseCell:h=>{align([3,4,5])(h);
 if(h.section==='foot'&&h.column.index>3)h.cell.styles.textColor=h.column.index===4?green:red;
+if(h.section==='foot'&&h.column.index>=3)fitAmount(h,31);
 if(h.section!=='body')return;
-h.cell.styles.cellPadding={top:2,left:2,right:2,bottom:6};h.cell.styles.valign='top';
-if(h.column.index>=4){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=h.column.index===4?green:red}},
-// the percentage line: green for the paid part, red for the due part
+h.cell.styles.cellPadding={top:2.4,left:2.4,right:2.4,bottom:8.5};h.cell.styles.valign='top';
+if(h.column.index>=4){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=h.column.index===4?green:red}
+if(h.column.index>=3)fitAmount(h,31)},
+// full-width bar under each bill: green for the paid part, red for the rest
 didDrawCell:h=>{if(h.section!=='body'||h.column.index!==5)return;
-const x=d[h.row.index],part=x.amt>0?Math.min(1,paidOf(x)/x.amt):0,by=h.cell.y+h.cell.height-4,w=W-22-4-22;
-doc.setFillColor(...barRed);doc.rect(13,by,w,2,'F');
-if(part>0){doc.setFillColor(...barGreen);doc.rect(13,by,w*part,2,'F')}
-font(7.5);doc.text(Math.floor(part*100)+'% paid',W-13,by+1.9,{align:'right'})}});
+const x=d[h.row.index],part=x.amt>0?Math.min(1,paidOf(x)/x.amt):0,by=h.cell.y+h.cell.height-6.4,bx=14,w=W-28,bh=4.6;
+doc.setFillColor(...paleRed);doc.roundedRect(bx,by,w,bh,2.3,2.3,'F');
+if(part>0){doc.setFillColor(...paleGreen);const pw=Math.max(4.6,w*part);doc.roundedRect(bx,by,pw,bh,2.3,2.3,'F');
+if(part<1)doc.rect(bx+pw-2.3,by,2.3,bh,'F')}
+font(7.5,'bold',[0,0,0]);doc.text(Math.floor(part*100)+'% paid',bx+w-3,by+3.3,{align:'right'})}});
 y=doc.lastAutoTable.finalY+6;
 }
 if(opt.c!==false){
 if(y>H-55){doc.addPage();y=18}
 doc.autoTable({...base,startY:y,
-head:[title('c',5),['Sr','Date','Bill no.','Paid by','Amount']],
-body:c.map((x,i)=>[i+1,fmt(x.date),x.bill||'-',[up(x.by),x.det].filter(Boolean).join(', '),rs(x.amt)]),
-foot:[[{content:'Total credit',colSpan:4},rs(C)]],
-columnStyles:{0:{cellWidth:10},1:{cellWidth:24},2:{cellWidth:45},4:{cellWidth:32}},
-didParseCell:h=>{align([4])(h);if(h.section==='foot'&&h.column.index===4)h.cell.styles.textColor=green}});
-y=doc.lastAutoTable.finalY;
-}else y=doc.lastAutoTable.finalY;
+head:[title('c',4),['Date','Bill','Paid by','Amount']],
+body:c.map(x=>[fmt(x.date),x.bill||'-',[up(x.by),x.det].filter(Boolean).join(', '),rs(x.amt)]),
+foot:[[{content:'Total',colSpan:3},rs(C)]],
+columnStyles:{0:{cellWidth:24},1:{cellWidth:45},3:{cellWidth:36}},
+didParseCell:h=>{align([3])(h);if(h.column.index===3)fitAmount(h,36)}});
+y=doc.lastAutoTable.finalY+6;
+}
+// the closing figure in a double-lined box
+const box=one==='c'?['Total received',C,green]:one==='d'?['Balance due',due,red]:[same?(range?'Closing balance':'Balance due'):'Debit minus credit',net,red];
+if(y>H-36){doc.addPage();y=18}
+doc.setDrawColor(...blue);doc.setLineWidth(0.3);doc.rect(11,y,W-22,18);doc.rect(12.2,y+1.2,W-24.4,15.6);
+font(12,'bold');doc.text(box[0],17,y+11);
+let big=22;font(big,'bold',box[2]);
+while(big>11&&doc.getTextWidth(rs(box[1]))>W-90)doc.setFontSize(--big);
+doc.text(rs(box[1]),W-17,y+11.8,{align:'right'});
 const lastPage=doc.getNumberOfPages();
-// double frame on every page of this trader
-for(let n=firstPage;n<=lastPage;n++){doc.setPage(n);doc.setDrawColor(...blue);
-doc.setLineWidth(0.7);doc.rect(5,5,W-10,H-19);doc.setLineWidth(0.25);doc.rect(6.5,6.5,W-13,H-22);
-if(n>firstPage){font(12,'bold',blue);doc.text(t.name,W/2,13,{align:'center',maxWidth:W-24})}}
+for(let n=firstPage+1;n<=lastPage;n++){doc.setPage(n);font(12,'bold',blue);doc.text(t.name,W/2,12,{align:'center',maxWidth:W-24})}
 doc.setPage(lastPage);font(10);doc.setTextColor(0);
 }
 // one page with the totals and every trader's balance
@@ -642,7 +654,7 @@ const all=(paise(D)-paise(C))/100,age=ageing();
 banner(doc,'Summary of all traders');
 doc.autoTable({startY:34,margin:{left:8,right:8},theme:'grid',styles:{font:'Poppins',fontSize:11,cellPadding:3,halign:'center'},headStyles:{fillColor:[22,61,122]},bodyStyles:{fontStyle:'bold',fontSize:14},
 head:[['Total balance due','Current (0 to 30 days)','More than 30 days old']],body:[[rs(all),rs(age.fresh),rs(age.old)]]});
-doc.autoTable({startY:doc.lastAutoTable.finalY+6,didParseCell:h=>{if(h.column.index>0)h.cell.styles.halign='right'},margin:{left:8,right:8,bottom:16},theme:'grid',styles:{font:'Poppins',fontSize:11,cellPadding:3},columnStyles:{3:{fontStyle:'bold'}},head:[['Trader','Credit','Debit','Balance due']],body:rows.map(o=>[o.name,rs(o.b),rs(o.a),rs(o.due)]),foot:[['Total',rs(C),rs(D),rs(all)]],showFoot:'lastPage',headStyles:{fillColor:[22,61,122]},footStyles:{fillColor:[240,235,220],textColor:20}});
+doc.autoTable({startY:doc.lastAutoTable.finalY+6,didParseCell:h=>{if(h.column.index>0)h.cell.styles.halign='right'},margin:{left:8,right:8,bottom:16},theme:'grid',styles:{font:'Poppins',fontSize:11,cellPadding:3},columnStyles:{1:{cellWidth:'wrap'},2:{cellWidth:'wrap'},3:{fontStyle:'bold',cellWidth:'wrap'}},head:[['Trader','Credit','Debit','Balance due']],body:rows.map(o=>[o.name,rs(o.b),rs(o.a),rs(o.due)]),foot:[['Total',rs(C),rs(D),rs(all)]],showFoot:'lastPage',headStyles:{fillColor:[22,61,122]},footStyles:{fillColor:[240,235,220],textColor:20}});
 }
 function footers(doc){
 const pages=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
@@ -915,6 +927,44 @@ const firebaseConfig = {
     auth.signInWithEmailAndPassword(document.getElementById('em').value, document.getElementById('pw').value)
       .catch(() => note('Sign in failed. Check email and password.'));
   };
+})();
+</script>
+<script>
+// Large amounts stay on one line: the font gets smaller instead of the number breaking
+(function(){
+const money=/-?₹-?[\d,]+(\.\d+)?/g;
+// [box to measure against, share of its width one amount may take]
+const boxes=[['.sgrid>div',1],['.shero',1],['.cols button',1],['.srow',.42],['.thead',.36],['.info',.7],['.bill',.36],['.tfoot',.46],['.ms',.46],['.sec',.4],['.fold',.42],['.htext',.4],['.stats>div',.68],['header .total',1],['header',.9]];
+const watch={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']};
+let queued=false;
+function wrap(){
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.data.includes('₹')&&!n.parentElement.closest('script,style,option,textarea,.fitamt,svg')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+nodes.forEach(n=>{const out=document.createDocumentFragment();let last=0;
+for(const m of n.data.matchAll(money)){const span=document.createElement('m-a');span.className='fitamt';span.textContent=m[0];out.append(n.data.slice(last,m.index),span);last=m.index+m[0].length}
+if(!last)return;out.append(n.data.slice(last));
+// keep "label ₹amount" together inside flex boxes
+const holder=document.createElement('m-t');holder.append(out);n.replaceWith(holder)});
+}
+function fit(){
+queued=false;seen.disconnect();wrap();
+const all=[...document.querySelectorAll('.fitamt')];
+all.forEach(a=>a.style.fontSize='');
+all.forEach(a=>{
+for(const [sel,share] of boxes){
+const box=a.closest(sel);if(!box)continue;
+const css=getComputedStyle(box);let room=(box.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight))*share;
+if(sel==='header .total')room=box.closest('header').clientWidth*(document.body.classList.contains('ledger')?.9:.46);
+const width=a.getBoundingClientRect().width;
+if(room>0&&width>room)a.style.fontSize=Math.max(9,Math.floor(parseFloat(getComputedStyle(a).fontSize)*room/width*10)/10)+'px';
+break}});
+seen.observe(document.body,watch);
+}
+const later=()=>{if(!queued){queued=true;requestAnimationFrame(fit)}};
+const seen=new MutationObserver(later);
+addEventListener('resize',later);
+document.fonts&&document.fonts.ready.then(later);
+fit();
 })();
 </script>
 </body>
