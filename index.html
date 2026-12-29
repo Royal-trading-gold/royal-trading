@@ -260,6 +260,11 @@ body.locked #lastb,body.locked #exp,body.locked #restore{display:none}
 .cols>div{min-width:0}
 #vshare,#vsum{background:#0f7a45!important;border-color:#0f7a45!important;color:#fff!important}
 #vmsg{margin:8px 2px 0;text-align:center;font-size:.85rem}#vmsg:empty{display:none}
+.fold.dr{color:var(--dr)}.hitem.in{border-left-color:var(--cr)}
+.drop{margin-top:14px}
+.drop summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--head);font-weight:700;cursor:pointer;list-style:none}
+.drop summary::-webkit-details-marker{display:none}
+.drop summary small{font-weight:400;white-space:nowrap}.drop summary small::after{content:' ▾'}.drop[open] summary small::after{content:' ▴'}
 </style>
 </head>
 <body>
@@ -302,8 +307,8 @@ body.locked #lastb,body.locked #exp,body.locked #restore{display:none}
 </div>
 <label id="restore">Restore from backup file<input type="file" id="imp" accept=".json,application/json"></label>
 <p class="hint">Keep the backup file in Google Drive. Restoring adds to your current data.</p>
-<div class="hhead"><h2>Change history</h2><span>Last 30 days</span></div>
-<div id="hist"></div>
+<details class="drop"><summary><span>New entries <b id="newn"></b></span><small>Last 30 days</small></summary><div id="newlist"></div></details>
+<details class="drop"><summary><span>Change history <b id="histn"></b></span><small>Last 30 days</small></summary><div id="hist"></div></details>
 <div class="whoami"><span id="who"></span><button type="button" id="out" hidden>Sign out</button></div>
 </section>
 <p id="msg" role="status"></p>
@@ -424,9 +429,18 @@ let at=0;try{at=+localStorage.getItem(KEY+'-backedup')||0}catch(_){}
 const days=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);
 $('lastb').textContent=!at?'No backup file saved from this phone yet':'Last backup file: '+(days<=0?'today':days===1?'yesterday':days+' days ago');
 }
+// an entry's id begins with the time it was added
+const addedAt=x=>parseInt(String(x.id||'').slice(1,9),36)||0;
+const when=at=>new Date(at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function drawNew(){
+const items=data.flatMap(t=>t.entries.map(x=>({t,x,at:addedAt(x)}))).filter(o=>o.at>=Date.now()-MONTH&&o.at<=Date.now()+864e5).sort((a,b)=>b.at-a.at);
+$('newn').textContent='('+items.length+')';
+$('newlist').innerHTML=items.map(({t,x,at})=>`<div class="hitem ${x.type==='c'?'in':'del'}"><div class="htext"><b>${side(x)} ${money(x.amt)}${x.bill?' · Bill '+esc(x.bill):''}</b><small>${esc(t.name)} · added ${when(at)}</small>${line('Date',fmt(x.date)||'No date')}${x.by?line('Paid by',esc(x.by)):''}${x.det?line('Detail',esc(x.det)):''}</div></div>`).join('')||'<p class="empty">No new entries</p>';
+}
 function drawHist(){
-lastBackup();
+lastBackup();drawNew();
 const items=Object.entries(hist).filter(([,r])=>r.at>=Date.now()-MONTH).sort((a,b)=>b[1].at-a[1].at);
+$('histn').textContent='('+items.length+')';
 $('hist').innerHTML=items.map(([id,r])=>{
 const t=data.find(n=>n.id===(r.what==='trader'?r.trader.id:r.tid));
 const back=r.what==='trader'?!!t:!!t&&t.entries.some(x=>x.id===r.entry.id&&sig(x)===sig(r.entry));
@@ -469,7 +483,7 @@ const fold=(k,name,list,value,cls='')=>list.length?`<button type="button" class=
 if(tab==='pend'){
 const old=pending.filter(o=>o.age===null||o.age>30),fresh=pending.filter(o=>!old.includes(o)),done=bills.filter(o=>o.due<=0);
 $('led').innerHTML=(al.unlinked>0?`<p class="note">${money(al.unlinked)} of credit is not linked to any bill. Open that payment in Month-wise and select bills.</p>`:'')
-+(old.length?`<div class="sec"><span>Older than 30 days (${old.length})</span><span>${money(sum(old,o=>o.due))}</span></div>`+old.map(row).join(''):'')
++fold('old','Older than 30 days',old,sum(old,o=>o.due),'dr')
 +(pending.length?'':'<p class="empty">No pending bills</p>')
 +fold('new','Under 30 days',fresh,sum(fresh,o=>o.due))
 +fold('paid','Paid bills',done.reverse(),sum(done,o=>o.x.amt),'cr');
