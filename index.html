@@ -232,6 +232,29 @@ body:has(section[data-p=summary].on) header>div{background:none;border:0;border-
 #allstats.stats .shero{padding:12px 16px}
 #allstats.stats .sgrid>div{padding:8px 12px}
 #allstats .srow{font-size:.95rem;padding:10px 12px}
+body:has(section[data-p=backup].on) header,body:has(section[data-p=backup].on) #back{display:none!important}
+body:has(section[data-p=backup].on) main{padding-top:0}
+#safe{margin:0 -14px;background:#163d7a;color:#fff;border-radius:0 0 28px 28px;padding:14px 18px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#safe .brandrow{align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:.85rem}#blogo{width:50px}
+#safe p{margin:0}#sync{font-size:1.25rem;font-weight:700}#lastb{font-size:.9rem}
+#safe .warn,#safe.ok .tick{display:inline}#safe .tick,#safe.ok .warn{display:none}
+#exp{width:100%;min-height:52px;margin-top:6px;border:0;border-radius:16px;background:#ffd978;color:#14213d;font-weight:800;font-size:1rem}
+body.locked #lastb,body.locked #exp,body.locked #restore{display:none}
+#login{margin-top:14px}
+#restore{display:block;position:relative;margin-top:14px;padding:13px;text-align:center;border:2px solid var(--head);border-radius:16px;color:var(--head);font-weight:700;background:var(--card);cursor:pointer}
+#restore input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#restore:focus-within{outline:3px solid #d6a632}
+.hint{font-size:.82rem;text-align:center;margin:8px 0 0}
+.hhead{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.hhead h2{margin:0}.hhead span{font-size:.8rem}
+.hitem{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:5px solid #c98a00;border-radius:14px;padding:12px;margin-top:10px}
+.hitem.del{border-left-color:var(--dr)}
+.htext{flex:1;min-width:0;overflow-wrap:anywhere}.htext>b,.htext>small{display:block}.htext>small{opacity:.75;margin-bottom:6px}
+.chg{display:grid;grid-template-columns:72px 1fr;gap:8px;font-size:.88rem;padding:2px 0}.chg>span:first-child{opacity:.7}
+.chg s{color:var(--dr)}.chg b{color:var(--cr)}
+.hitem button{min-height:44px;border-radius:22px;padding:0 14px;background:none;border:1px solid var(--head)}
+.hitem button:disabled{opacity:.5}
+.whoami{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;font-size:.85rem;overflow-wrap:anywhere}
+#out{margin:0 0 0 auto;min-height:44px;border:0;background:none;color:var(--dr);font-weight:700}
 </style>
 </head>
 <body>
@@ -261,16 +284,22 @@ body:has(section[data-p=summary].on) header>div{background:none;border:0;border-
 <button class="link dr" id="delT">Delete this trader</button>
 <div id="bar"><button type="button" id="barPdf">PDF</button><button type="button" id="barWa" aria-label="Send to WhatsApp">➤</button><button type="button" id="newC">+ Credit</button><button type="button" id="newD">+ Debit</button></div>
 </section>
-<section data-p="backup"><div class="account"><h2>Account</h2>
-<form id="login" class="row" hidden><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button>Sign in</button></form>
+<section data-p="backup">
+<div class="account">
+<div id="safe">
+<div class="brandrow"><img id="blogo" alt="Royal Gold logo"><b>ROYAL TRADING</b></div>
+<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#ffe08a" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path class="tick" d="M8 12l3 3 5-6"/><path class="warn" d="M12 8v5M12 16v.5"/></svg>
 <p id="sync" role="status"></p>
-<button id="out" class="link" hidden>Sign out</button></div>
-<h2>Backup and restore</h2>
-<p>Save the backup file to Google Drive or WhatsApp before you uninstall. After reinstalling, choose that file to get your data back.</p>
-<div class="row"><button class="main" id="exp">Save backup file</button></div>
-<div class="row"><label>Restore from backup file (adds to current data)<br><input type="file" id="imp" accept=".json,application/json"></label></div>
-<h2>Undo (last 30 days)</h2>
+<p id="lastb"></p>
+<button type="button" id="exp">Back up now</button>
+</div>
+<form id="login" class="row" hidden><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button class="main">Sign in</button></form>
+</div>
+<label id="restore">Restore from backup file<input type="file" id="imp" accept=".json,application/json"></label>
+<p class="hint">Keep the backup file in Google Drive. Restoring adds to your current data.</p>
+<div class="hhead"><h2>Change history</h2><span>Last 30 days</span></div>
 <div id="hist"></div>
+<div class="whoami"><span id="who"></span><button type="button" id="out" hidden>Sign out</button></div>
 </section>
 <p id="msg" role="status"></p>
 </main>
@@ -337,7 +366,7 @@ const add=r=>{hist[newId()]=copy({at:Date.now(),...r})};
 base.forEach(o=>{const t=data.find(n=>n.id===o.id);
 if(!t)return add({what:'trader',trader:o});
 o.entries.forEach(a=>{const b=t.entries.find(n=>n.id===a.id);
-if(!b||sig(a)!==sig(b))add({what:b?'edit':'delete',tid:o.id,name:o.name,addr:o.addr||'',ph:o.ph||'',entry:a})})});
+if(!b||sig(a)!==sig(b))add({what:b?'edit':'delete',tid:o.id,name:o.name,addr:o.addr||'',ph:o.ph||'',entry:a,...(b?{to:b}:{})})})});
 saveHist();
 }
 function store(){addIds();record();base=copy(data);try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){$('msg').textContent='Could not save on this device. Copy a backup.'}}
@@ -367,13 +396,37 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=s=>s?s.split('-').reverse().join('/'):'';
 const total=(t,k)=>t.entries.reduce((a,x)=>a+(x.type===k?Math.round(x.amt*100):0),0)/100;
 const up=v=>String(v??'').trim().toUpperCase();
+const side=x=>x.type==='d'?'Debit':'Credit';
+const FIELDS=[['Type',x=>side(x)],['Amount',x=>money(x.amt)],['Bill no.',x=>up(x.bill)],['Date',x=>fmt(x.date)],['Time',x=>tm(x.time).trim()],['Paid by',x=>up(x.by)],['Detail',x=>up(x.det)]];
+const line=(name,value)=>`<div class="chg"><span>${name}</span><span>${value}</span></div>`;
+// what an edited entry became: saved with the record, or else read from what came after it
+function after(r){
+if(r.to)return r.to;
+const next=Object.values(hist).filter(n=>n.entry&&n.tid===r.tid&&n.entry.id===r.entry.id&&n.at>r.at).sort((a,b)=>a.at-b.at)[0];
+return next?next.entry:data.find(t=>t.id===r.tid)?.entries.find(x=>x.id===r.entry.id);
+}
+function describe(r){
+if(r.what==='trader'){const t={entries:r.trader.entries||[]},c=total(t,'c'),d=total(t,'d');
+return{title:'Deleted trader '+esc(r.trader.name),rows:(r.trader.addr?line('Address',esc(r.trader.addr)):'')+line('Entries',t.entries.length)+line('Credit',money(c))+line('Debit',money(d))+line('Balance',money((paise(d)-paise(c))/100))}}
+const x=r.entry;
+if(r.what==='delete')return{title:'Deleted '+side(x).toLowerCase()+' '+money(x.amt),rows:FIELDS.slice(2).filter(([,f])=>f(x)).map(([n,f])=>line(n,esc(f(x)))).join('')};
+const y=after(r),what=[x.bill?'Bill '+esc(x.bill):'',x.date?'dated '+fmt(x.date):''].filter(Boolean).join(', ');
+const changed=y?FIELDS.filter(([,f])=>f(x)!==f(y)).map(([n,f])=>line(n,`<s>${esc(f(x)||'blank')}</s> → <b>${esc(f(y)||'blank')}</b>`)).join(''):line('Before',money(x.amt))+line('After','Not recorded');
+return{title:'Edited '+side(x).toLowerCase()+(what?' · '+what:''),rows:changed};
+}
+function lastBackup(){
+let at=0;try{at=+localStorage.getItem(KEY+'-backedup')||0}catch(_){}
+const days=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);
+$('lastb').textContent=!at?'No backup file saved from this phone yet':'Last backup file: '+(days<=0?'today':days===1?'yesterday':days+' days ago');
+}
 function drawHist(){
+lastBackup();
 const items=Object.entries(hist).filter(([,r])=>r.at>=Date.now()-MONTH).sort((a,b)=>b[1].at-a[1].at);
 $('hist').innerHTML=items.map(([id,r])=>{
 const t=data.find(n=>n.id===(r.what==='trader'?r.trader.id:r.tid));
 const back=r.what==='trader'?!!t:!!t&&t.entries.some(x=>x.id===r.entry.id&&sig(x)===sig(r.entry));
-const text=r.what==='trader'?'Deleted trader '+esc(r.trader.name)+' ('+(r.trader.entries||[]).length+' entries)':(r.what==='edit'?'Edited':'Deleted')+' '+(r.entry.type==='d'?'debit':'credit')+' '+money(r.entry.amt)+' of '+esc(r.name)+(r.entry.bill?', bill '+esc(r.entry.bill):'')+', dated '+fmt(r.entry.date);
-return `<div class="card"><div>${text}</div><div class="when">${new Date(r.at).toLocaleString('en-IN')}</div><div class="acts"><button data-undo="${id}" ${back?'disabled':''}>${back?'Restored':'Undo'}</button></div></div>`}).join('')||'<p>Nothing to undo</p>';
+const h=describe(r),who=r.what==='trader'?'':esc(r.name)+' · ';
+return `<div class="hitem ${r.what==='edit'?'ed':'del'}"><div class="htext"><b>${h.title}</b><small>${who}${new Date(r.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</small>${h.rows}</div><button type="button" data-undo="${id}" ${back?'disabled':''}>${back?'Restored':'Undo'}</button></div>`}).join('')||'<p class="empty">Nothing changed or deleted yet</p>';
 }
 function undo(id){
 const r=hist[id];if(!r)return;
@@ -483,7 +536,7 @@ try{
 const dl=window.claude&&await window.claude.use('downloads');
 if(dl)await dl.save({filename,data:blob});
 else{const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=filename;document.body.append(l);l.click();l.remove()}
-$('msg').textContent=filename+' is ready.';
+$('msg').textContent=filename+' is ready.';return true;
 }catch(_){$('msg').textContent='The file was not saved. Please try again.'}
 }
 const today=()=>new Date().toLocaleDateString('en-CA');
@@ -727,7 +780,11 @@ $('back').onclick=()=>layers.length?goBack():goHome();
 show('home');
 try{document.body.classList.toggle('locked',!!localStorage.getItem(KEY+'-locked'))}catch(_){}
 if(locked())show('backup');
-$('exp').onclick=()=>saveFile('ledger-backup-'+today()+'.json',new Blob([JSON.stringify(data)],{type:'application/json'}));
+$('exp').onclick=async()=>{if(!await saveFile('ledger-backup-'+today()+'.json',new Blob([JSON.stringify(data)],{type:'application/json'})))return;
+try{localStorage.setItem(KEY+'-backedup',Date.now())}catch(_){}lastBackup()};
+$('blogo').src=$('logo').src;
+const syncState=()=>$('safe').classList.toggle('ok',$('sync').textContent.startsWith('Synced'));
+new MutationObserver(syncState).observe($('sync'),{childList:true,characterData:true,subtree:true});
 // add what the backup has and this phone does not; nothing already here is changed
 function merge(backup){
 const n={traders:0,entries:0},who=t=>JSON.stringify([up(t.name),up(t.addr)]);
@@ -834,6 +891,7 @@ const firebaseConfig = {
     signedIn = !!user;
     document.getElementById('login').hidden = !!user;
     document.getElementById('out').hidden = !user;
+    document.getElementById('who').textContent = user ? user.email || '' : '';
     if (user) {
       const wasLocked = document.body.classList.contains('locked');
       document.body.classList.remove('locked');
